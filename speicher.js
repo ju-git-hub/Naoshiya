@@ -9,7 +9,7 @@ const SCHLUESSEL = 'naoshiya-spielstand', FORM = 1;
 function ergaenze({ geraete, ...z }) {
   const ausbau = Array.isArray(z.ausbau) ? z.ausbau.filter((id, i, alle) => kenntArtikel(id) && alle.indexOf(id) === i) : ['loeten'];
   const vorrat = Object.fromEntries(Object.entries(z.vorrat || {}).filter(([k, n]) => { const [g, t] = k.split('-'); return PREISE[g]?.[t] && Number.isInteger(n) && n >= 0 && n <= VORRAT_MAX; }));
-  return { ...z, ausbau, vorrat, neu: ausbau.includes(z.neu) && GERAETE[z.neu] ? z.neu : null };
+  return { ...z, ausbau, vorrat, lernt: z.lernt === true, neu: ausbau.includes(z.neu) && GERAETE[z.neu] ? z.neu : null };
 }
 
 export function pruefe(s) {

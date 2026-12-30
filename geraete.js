@@ -90,7 +90,7 @@ export function baueHandy() {
     for (let i = 0; i < 60; i++) { const y = z() * h; g.beginPath(); g.moveTo(z() * b * .5, y); g.lineTo(b * (.5 + z() * .5), y - 14); g.stroke(); }
     g.globalAlpha = 1; g.strokeStyle = '#737b87'; g.lineWidth = 5; g.strokeRect(30, 40, b - 60, 170); g.strokeRect(b * .56, 260, b * .36, 380);
   }), .085);
-  nimm('platte', [0, .66, 0], mitUmriss(new THREE.Mesh(koerper(pl, .08, .015), farbe(F.metall)), .035), plOben);
+  nimm('platte', [0, .66, 0], mitUmriss(new THREE.Mesh(koerper(pl, .08, .015), farbe(F.metall)), .035), plOben); teile.platte.griff = new THREE.Vector3(1.95, .1, -2.5);
 
   // Bildschirm
   const anzeige = document.createElement('canvas'); anzeige.width = 512; anzeige.height = 1060;

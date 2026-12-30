@@ -101,6 +101,35 @@ export const HINWEIS = {
   einschalten: 'Alles sitzt. Schalte {wen} ein.'
 };
 
+// Die Einführung beim ersten Kunden, siehe einfuehrung.js.
+export const LERNEN = {
+  anfang: 'Drück auf «Einschalten» und schau, was passiert.',
+  nimm: {
+    schraubenzieher: 'Nimm rechts den Schraubenzieher.',
+    plektrum: 'Nimm das Plektrum.',
+    saugnapf: 'Nimm den Saugnapf.',
+    messgeraet: 'Jetzt siehst du hinein. Nimm das Messgerät und prüfe den Akku.'
+  },
+  s1: 'Halte ihn auf die Schraube gedrückt, bis der Ring voll ist.',
+  s2: 'Und jetzt die zweite Schraube.',
+  rand: 'Fahre mit gedrückter Taste oder dem Finger rundherum der Kante entlang.',
+  bildschirm: 'Setz den Saugnapf auf den Bildschirm und zieh nach oben.',
+  messen: 'Tippe nacheinander auf die beiden hellen Kreise am Akku.',
+  p1: 'Löse die beiden Schrauben der Metallplatte.',
+  p2: 'Noch eine Schraube.',
+  platte: 'Zieh die Metallplatte zur Seite weg.',
+  stecker: 'Zieh den Stecker des Akkus ab.',
+  akku: 'Zieh den Akku heraus.',
+  wegwerfen: 'Nimm den alten Akku und zieh ihn nach unten in den Eimer.',
+  regal: 'Neue Teile liegen links im Regal. Tippe unten auf «Ersatzteile».',
+  kiste: 'Tippe auf die Kiste mit den Akkus.',
+  einsetzen: 'Tippe auf den neuen Akku, dann sitzt er.',
+  zusammenbauen: 'Tippe die Teile an, um das Handy wieder zusammenzubauen. Die Schrauben drehen sich von selbst ein.',
+  einschalten: 'Alles sitzt. Schalte das Handy ein.',
+  zurueck: 'Gib es jetzt zurück.',
+  schluss: 'Mit dem Lohn kaufst du rechts am Computer ein. Mit einem Zertifikat bringen dir die Kunden auch Tablets, Konsolen und PCs.'
+};
+
 // Der Einkaufszettel, siehe teileliste in reparatur.js.
 export const STAND = { ausgebaut: 'ausgebaut', kaufen: 'kaufen', einbauen: 'einbauen', ersetzt: 'ersetzt' };
 

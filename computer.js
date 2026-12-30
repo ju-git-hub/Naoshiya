@@ -1,6 +1,7 @@
 // Der Computer rechts im Wagen: Zertifikate, Werkzeug, Deko und Ersatzteile auf Vorrat.
 import { ZERTIFIKATE, WERKZEUGE, DEKO, PREISE, LOHN } from './werte.js';
 import { WAREN, TEILNAMEN, GERAETENAMEN } from './texte.js';
+import { erstelleWuerfeltisch } from './wuerfeltisch.js';
 import { hat, kaufe, kaufHindernis, geraeteVon, bestelle, bestellHindernis, vorratVon, vorratPreis, yen } from './laden.js';
 
 const BILD = { pinsel: 'werkzeug-pinsel', lampe: 'deko-lampe', lupe: 'werkzeug-lupe', loetspitze: 'hand-loetkolben', schrauber: 'werkzeug-schraubenzieher' };
@@ -10,9 +11,9 @@ const ZEICHEN = {
   konsole: '<rect x="3" y="9" width="26" height="14" rx="3"/><path d="M7 14h11M7 18h6"/><circle cx="24" cy="16" r="2"/>',
   pc: '<rect x="9" y="3" width="14" height="26" rx="2"/><path d="M13 8h6M13 12h6"/><circle cx="16" cy="22" r="3"/>'
 };
-const REITER = ['zertifikate', 'werkzeug', 'deko', 'material'];
+const REITER = ['zertifikate', 'werkzeug', 'deko', 'material', 'wuerfeln'];
 
-export function erstelleComputer(spiel, { zustand, setze }) {
+export function erstelleComputer(spiel, { zustand, setze, beiKauf, klinge }) {
   const laden = spiel.querySelector('#laden'), waren = laden.querySelector('.waren'), konto = laden.querySelector('.konto'), reiter = laden.querySelector('.reiter');
   let offen = 'zertifikate';
 
@@ -23,7 +24,7 @@ export function erstelleComputer(spiel, { zustand, setze }) {
     zeile.append(el('span', 'preis', yen(preis)));
     if (fehlt) { zeile.append(el('span', 'grund', fehlt)); return zeile; }
     const k = el('button', 'holen', wort); k.type = 'button'; k.setAttribute('aria-label', `${was} ${wort.toLowerCase()}, ${yen(preis)}`); k.dataset.was = was;
-    k.onclick = () => { setze(tu(zustand())); zeichne(); }; zeile.append(k); return zeile;
+    k.onclick = () => { setze(tu(zustand())); beiKauf(offen === 'zertifikate'); zeichne(); }; zeile.append(k); return zeile;
   }
   function ware(a, zertifikat) {
     const { name, text } = WAREN[a.id], li = el('li', zertifikat ? 'urkunde' : 'ware'), grund = kaufHindernis(zustand(), a.id), da = hat(zustand(), a.id);
@@ -47,14 +48,16 @@ export function erstelleComputer(spiel, { zustand, setze }) {
       return gruppe;
     });
   }
+  const zeigeKonto = () => { konto.textContent = yen(zustand().geld); };
+  const wuerfeltisch = erstelleWuerfeltisch({ zustand, setze(neu) { setze(neu); zeigeKonto(); }, klinge });
   function zeichne() {
     const fokus = document.activeElement?.dataset?.was, oben = waren.scrollTop;
-    konto.textContent = yen(zustand().geld);
+    zeigeKonto();
     reiter.style.setProperty('--stelle', REITER.indexOf(offen));
     reiter.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.reiter === offen));
     laden.querySelector('.rabatt').hidden = offen !== 'material';
     waren.dataset.art = offen;
-    waren.replaceChildren(...(offen === 'zertifikate' ? ZERTIFIKATE.map(a => ware(a, true)) : offen === 'material' ? material() : (offen === 'werkzeug' ? WERKZEUGE : DEKO).map(a => ware(a))));
+    waren.replaceChildren(...(offen === 'zertifikate' ? ZERTIFIKATE.map(a => ware(a, true)) : offen === 'material' ? material() : offen === 'wuerfeln' ? [wuerfeltisch()] : (offen === 'werkzeug' ? WERKZEUGE : DEKO).map(a => ware(a))));
     waren.scrollTop = oben;
     if (fokus) ([...waren.querySelectorAll('.holen')].find(k => k.dataset.was === fokus) || laden.querySelector('.zu')).focus({ preventScroll: true });
   }

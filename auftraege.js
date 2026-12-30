@@ -4,7 +4,7 @@ import { GRUSS, PROBLEM, DANKE } from './texte.js';
 import { geraeteVon, hat } from './laden.js';
 
 export function neuerZustand() {
-  return { stimmung: ERSTE_STIMMUNG, bedient: 0, letzteKunden: [], geld: STARTGELD, schuld: 0, letzterFehler: null, ausbau: [], vorrat: {}, neu: null };
+  return { stimmung: ERSTE_STIMMUNG, bedient: 0, letzteKunden: [], geld: STARTGELD, schuld: 0, letzterFehler: null, ausbau: [], vorrat: {}, neu: null, lernt: true };
 }
 
 const eines = (liste, zufall) => liste[Math.floor(zufall() * liste.length)];
@@ -26,12 +26,17 @@ function artVon(anzeichen, ursache, problem, zufall) {
 
 export function neuerAuftrag(zustand, zufall = Math.random) {
   const kunde = waehleKunde(zustand, zufall);
+  // Beim allerersten Kunden erklärt das Spiel die Handgriffe, darum ist es immer ein toter Akku.
+  if (zustand.lernt && !zustand.neu) return auftragMit(zustand, kunde, ANZEICHEN.find(a => a.id === 'handy-tot'), 'akku', zufall);
   // Jeder Fehler ist gleich häufig, und nie kommt zweimal nacheinander derselbe.
   // Ein verbrannter Chip kommt erst, wenn ich löten darf.
   const geraete = zustand.neu ? [zustand.neu] : geraeteVon(zustand);
   const fehler = ANZEICHEN.filter(a => geraete.includes(a.geraet)).flatMap(a => a.ursachen.map(u => ({ anzeichen: a, ursache: u })))
     .filter(f => `${f.anzeichen.geraet}-${f.ursache}` !== zustand.letzterFehler && (f.ursache !== 'platine' || hat(zustand, 'loeten')));
   const { anzeichen, ursache } = eines(fehler, zufall);
+  return auftragMit(zustand, kunde, anzeichen, ursache, zufall);
+}
+function auftragMit(zustand, kunde, anzeichen, ursache, zufall) {
   const problem = eines(PROBLEM[anzeichen.id], zufall);
   const art = artVon(anzeichen.id, ursache, problem, zufall);
   return {
@@ -57,6 +62,7 @@ export function kundeBedient(zustand, kundeId, fehler = null) {
   return {
     ...zustand,
     bedient,
+    lernt: false,
     letzterFehler: fehler,
     neu: fehler?.startsWith(zustand.neu + '-') ? null : zustand.neu,
     letzteKunden: [...zustand.letzteKunden, kundeId].slice(-KUNDE_PAUSE),

@@ -1,6 +1,6 @@
 // Service Worker: Das Spiel startet auch ohne Internet.
 // Nach jeder Änderung an einer Datei VERSION erhöhen, sonst zeigen installierte Apps die alte Fassung.
-const NAME = 'naoshiya-', VERSION = `${NAME}v1`;
+const NAME = 'naoshiya-', VERSION = `${NAME}v2`;
 const DATEIEN = [
   './',
   'index.html',
@@ -78,6 +78,8 @@ const DATEIEN = [
   'werkzeug-saugnapf.webp',
   'werkzeug-schraubenzieher.webp',
   'werte.js',
+  'wuerfeln.js',
+  'wuerfeltisch.js',
 ];
 
 // Alle Dateien einer Version gehören zusammen. Eine neue Version gilt, sobald das Spiel einmal ganz geschlossen war.

@@ -81,6 +81,10 @@ export const VORRAT_RABATT = .2; // so viel günstiger ist ein Teil auf Vorrat
 export const VORRAT_MAX = 9;
 export const SCHNELLER = .5; // mit besserem Werkzeug dauert ein Handgriff nur noch so lange
 
+// Würfeln am Computer. Bei 1,9 kommen von 100 gesetzten Yen im Schnitt 95 zurück.
+export const EINSAETZE = [100, 500, 1000, 2000];
+export const WUERFEL_QUOTE = 1.9;
+
 // Handgriffe. Dauer in Millisekunden, Wege in Bildpunkten.
 export const HANDGRIFF = {
   schraube: 750,

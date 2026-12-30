@@ -80,7 +80,7 @@ export function erstelleRaum(spiel, beiBlick) {
   blick.addEventListener('pointerup', loslassen);
   blick.addEventListener('pointercancel', loslassen);
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open], #titel:not([hidden])')) return;
     if (e.key === 'ArrowLeft') drehe(-1); else if (e.key === 'ArrowRight') drehe(1); else return;
     e.preventDefault();
   });
