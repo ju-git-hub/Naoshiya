@@ -337,6 +337,19 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 .auswahl span { margin-left: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .auswahl [aria-pressed="true"], .auswahl [aria-pressed="true"] span { background: var(--text); color: var(--bg); }
 .auswahl [aria-pressed="true"] { font-weight: 600; }
+.inserat .zustand { font-weight: 600; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.seiten button { flex: 1; min-height: 48px; font-size: 1rem; }
+.auswahl + .auswahl { margin-top: -12px; }
+.marktlage { grid-column: 1 / -1; color: var(--muted); line-height: 1.4; }
+.vorher { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; }
+/* Meine Geräte auf der Seite Verkaufen */
+.eigen { grid-column: 1 / -1; display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 12px 16px; padding-top: 20px; border-top: 1px solid var(--border); }
+.eigen .bild { width: 88px; height: 88px; padding: 6px; border-radius: 10px; background: #E9DFC8; }
+.eigen :is(p, .grund, .von) { color: var(--muted); }
+.platz { grid-template-columns: 1fr auto; }
+.angebote { grid-column: 2 / -1; margin: 0; padding: 0; list-style: none; }
+.angebote li { display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 12px; padding: 8px 0; }
+.angebote .preis { font-variant-numeric: tabular-nums; font-weight: 600; }
 .inserat { display: flex; flex-direction: column; gap: 12px; }
 .inserat .foto { display: block; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--surface); }
 .inserat .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -483,6 +496,8 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 }
 @media (max-width: 480px) {
   .kredit { grid-template-columns: 1fr; } .kredit .holen { justify-self: start; }
+  .auswahl:not(.seiten) { flex: none; min-height: 46px; flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 1px 16px; scrollbar-width: none; touch-action: pan-x pan-y; } .auswahl button { flex-shrink: 0; }
+  .eigen:not(.platz) { grid-template-columns: 64px 1fr; } .eigen .bild { width: 64px; height: 64px; align-self: start; } .eigen > :is(.holen, .grund) { grid-column: 2; justify-self: start; } .angebote { grid-column: 1 / -1; } .platz { grid-template-columns: 1fr; }
   .inserat { display: grid; grid-template-columns: 116px 1fr; gap: 8px 14px; align-items: start; } .inserat .foto { grid-row: 1 / 3; aspect-ratio: 1; } .inserat .kasse { grid-column: 2; }
 }
 @media (max-width: 480px) { [data-art="zertifikate"] { gap: 12px; } .urkunde { padding-inline: 14px; } .urkunde .worte > :first-child { font-size: .9375rem; } }

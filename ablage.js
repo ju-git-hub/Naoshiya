@@ -1,11 +1,16 @@
-// Die Ablage: drei Plätze für Geräte, die gerade nicht auf der Matte liegen.
-import { KUNDEN, ABLAGE_PLAETZE } from './werte.js';
+// Die Ablage: Plätze für Geräte, die gerade nicht auf der Matte liegen.
+import { KUNDEN } from './werte.js';
 import { GERAETENAMEN, ALTNAMEN } from './texte.js';
-import { platzFrei } from './altgeraete.js';
+import { ablageHindernis, laeuft } from './altgeraete.js';
 import { geraetebild } from './produktbild.js';
 
+export const ABLAGEGRUND = { voll: 'Ablage voll', kunden: 'Zu viele Kunden warten' };
+
 // So heisst ein Gerät auf dem Zettel und auf der Ablage, dazu was darüber bekannt ist.
-export function beschrifte({ auftrag, reparatur }) {
+export function beschrifte({ auftrag, reparatur, verkauf }) {
+  const n = verkauf?.angebote.length;
+  if (verkauf) return { name: GERAETENAMEN[reparatur.geraet], text: n ? `Steht zum Verkauf, ${n === 1 ? 'ein Angebot' : n + ' Angebote'}.` : 'Steht zum Verkauf.' };
+  if (!auftrag && laeuft(reparatur)) return { name: GERAETENAMEN[reparatur.geraet], text: 'Läuft. Du kannst es am Computer verkaufen.' };
   if (!auftrag) return { name: ALTNAMEN[reparatur.geraet], text: reparatur.text };
   return { name: `${GERAETENAMEN[auftrag.geraet]} von ${KUNDEN.find(k => k.id === auftrag.kunde).name}`, text: auftrag.problem };
 }
@@ -21,12 +26,12 @@ export function erstelleAblage(spiel, { zustand, matte, nimm, beiseite }) {
     return li;
   }
   function zeichne() {
-    const { ablage } = zustand(), m = matte();
-    knopf.querySelector('.zahl').textContent = `${ablage.length}/${ABLAGE_PLAETZE}`; knopf.setAttribute('aria-label', `Ablage, ${ablage.length} von ${ABLAGE_PLAETZE} Plätzen belegt`);
+    const { ablage, plaetze } = zustand(), m = matte();
+    knopf.querySelector('.zahl').textContent = `${ablage.length}/${plaetze}`; knopf.setAttribute('aria-label', `Ablage, ${ablage.length} von ${plaetze} Plätzen belegt`);
     if (!dialog.open) return;
-    const zeilen = ablage.map((p, i) => zeile(p, m ? 'Tauschen' : 'Auf die Matte', () => nimm(i)));
-    if (m) { const li = zeile(m, platzFrei(zustand()) ? 'Beiseitelegen' : 'Ablage voll', platzFrei(zustand()) ? beiseite : null); li.classList.add('aufMatte'); zeilen.unshift(li); }
-    for (let i = ablage.length; i < ABLAGE_PLAETZE; i++) zeilen.push(el('li', 'frei', 'Freier Platz'));
+    const zeilen = ablage.map((p, i) => { const grund = m && ablageHindernis(zustand(), m, i); return zeile(p, grund ? ABLAGEGRUND[grund] : m ? 'Tauschen' : 'Auf die Matte', grund ? null : () => nimm(i)); });
+    if (m) { const grund = ablageHindernis(zustand(), m), li = zeile(m, grund ? ABLAGEGRUND[grund] : 'Beiseitelegen', grund ? null : beiseite); li.classList.add('aufMatte'); zeilen.unshift(li); }
+    for (let i = ablage.length; i < plaetze; i++) zeilen.push(el('li', 'frei', 'Freier Platz'));
     liste.replaceChildren(...zeilen);
   }
   knopf.onclick = () => { if (!dialog.open) dialog.showModal(); zeichne(); };

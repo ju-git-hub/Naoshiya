@@ -28,6 +28,7 @@ export function kaufe(zustand, id) {
 export const vorratVon = (zustand, geraet, teil) => zustand.vorrat[`${geraet}-${teil}`] || 0;
 const setzeVorrat = (zustand, geraet, teil, n) => ({ ...zustand, vorrat: { ...zustand.vorrat, [`${geraet}-${teil}`]: n } });
 export const teilPreis = (geraet, teil) => PREISE[geraet][teil];
+export const vorratHindernis = (zustand, geraet, teil) => vorratVon(zustand, geraet, teil) >= VORRAT_MAX ? 'lager' : null;
 // `dringend`: Das Teil fehlt gerade auf der Matte. Dann geht es auch ohne Geld auf Rechnung,
 // der Rest wird vom nächsten Lohn abgezogen. So bleibt man nie stecken, und das Geld fällt nie unter null.
 export function bestellHindernis(zustand, geraet, teil, dringend = false) {

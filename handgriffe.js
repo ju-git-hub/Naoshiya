@@ -30,7 +30,7 @@ export function erstelleHandgriffe(flaeche, bank, { reparatur, werkzeug, tempo, 
     if (w === 'saugnapf' && t.teil === 'bildschirm' && geht.includes('bildschirm')) return { art: 'heben', id: 'bildschirm' };
     const zug = [t.klein, t.teil].find(id => geht.includes(id) && !teile[id].werkzeug);
     if (zug) return { art: 'ziehen', id: zug, setzbar: hatFrisches(r) && setzbar.includes(zug) };
-    if (liegt) return { art: 'tragen', id: t.teil, setzbar: setzbar.includes(t.teil), alt: !r.neu.includes(t.teil) };
+    if (liegt) return { art: 'tragen', id: t.teil, setzbar: setzbar.includes(t.teil), alt: !!r.alt || !r.neu.includes(t.teil) };
     const zurueck = [t.klein, t.teil].find(id => setzbar.includes(id) && !(teile[id].werkzeug && !istWeg(r, id) && !hatFrisches(r)));
     if (zurueck) return { art: 'tippen', id: zurueck };
     // Nichts davon: Beim Antippen sagt das Spiel, was fehlt.

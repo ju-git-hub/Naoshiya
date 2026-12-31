@@ -91,4 +91,4 @@ function foto(k, was) {
 export const geraetebild = geraet => foto(geraet, { geraet });
 export const teilbild = (geraet, teil) => foto(`${geraet}-${teil}`, { geraet, teil });
 export const werkzeugbild = werkzeug => foto('werkzeug-' + werkzeug, { werkzeug });
-export const inseratfoto = inserat => foto('inserat-' + inserat.nr, { geraet: inserat.geraet, inserat });
+export const inseratfoto = inserat => foto('inserat-' + inserat.nr, { geraet: inserat.geraet, teil: inserat.teil, inserat });

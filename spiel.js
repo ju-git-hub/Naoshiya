@@ -3,7 +3,7 @@ import { KUNDEN, STIMMUNGEN, ZEITEN, ZERTIFIKATE } from './werte.js';
 import { neuerZustand, neuerAuftrag, kundeBedient, naechsteStimmung, bildVon } from './auftraege.js';
 import { neueReparatur } from './reparatur.js';
 import { nimmTeil, lagereEin, rechnung, zahleLohn, hat, geraeteVon, vorratVon, kaufHindernis, yen } from './laden.js';
-import { fuelleInserate, legeUm } from './altgeraete.js';
+import { fuelleInserate, bewegeMarkt, legeUm, ablageHindernis, inseriere, angeboteOffen } from './altgeraete.js';
 import { erstelleAblage, beschrifte } from './ablage.js';
 import { lade, sichere } from './speicher.js';
 import { erstelleRaum, ladeBild } from './raum.js';
@@ -55,7 +55,7 @@ tonKnopf.onclick = () => { ton.schalte(); zeigeTon(); };
 radio.onclick = () => { ton.schalteRadio(); zeigeTon(); };
 spiel.addEventListener('click', e => { if (e.target.closest('button')) ton.spiele('knopf'); });
 
-function zeigeGeld() { anzeige.zeigeGeld(zustand.geld, ZERTIFIKATE.some(z => !kaufHindernis(zustand, z.id))); }
+function zeigeGeld() { anzeige.zeigeGeld(zustand.geld, angeboteOffen(zustand) > 0 || ZERTIFIKATE.some(z => !kaufHindernis(zustand, z.id))); }
 
 // --- Matte und Ablage ---
 let wecke = () => {};
@@ -87,7 +87,7 @@ async function arbeite(sofort) {
     return;
   }
   const { lohn, zuschlag, trinkgeld, finderlohn, abzug, rate } = rechnung(zustand, fertig), vorher = zustand.stimmung, gelernt = zustand.lernt;
-  zustand = fuelleInserate(kundeBedient(zahleLohn(zustand, fertig), m.auftrag.kunde, `${m.auftrag.geraet}-${m.auftrag.ursache}`), true);
+  zustand = bewegeMarkt(kundeBedient(zahleLohn(zustand, fertig), m.auftrag.kunde, `${m.auftrag.geraet}-${m.auftrag.ursache}`));
   matte = null; speichere(); raum.schaue('vorne');
   // Steht schon jemand Neues am Fenster, lässt er dem Besitzer kurz den Vortritt.
   const froh = await bild(m.auftrag, 'erfreut').catch(() => null); if (froh) raum.kundeKommt(froh, true); gastDa = false;
@@ -136,14 +136,15 @@ try {
 } catch (e) { anzeige.ladefehler(); throw e; }
 try {
   werkstatt = erstelleWerkstatt(spiel, {
-    raum, ton, hat: id => hat(zustand, id), geraete: () => geraeteVon(zustand), vorrat: (g, t) => vorratVon(zustand, g, t), beiseite: () => lege(), bestelle: () => computer.oeffne('material'),
+    raum, ton, hat: id => hat(zustand, id), geraete: () => geraeteVon(zustand), vorrat: (g, t) => vorratVon(zustand, g, t), bestelle: () => computer.oeffne('material'), verkaufe: () => computer.oeffne('altgeraete', true),
+    beiseite() { const grund = ablageHindernis(zustand, matte); if (!grund) lege(); return { voll: 'Auf der Ablage ist kein Platz mehr frei. Am Computer bekommst du weitere.', kunden: 'Es warten schon vier Kunden auf ihr Gerät. Repariere zuerst eines davon.' }[grund] || null; },
     nimmTeil(g, teil) { zustand = nimmTeil(zustand, g, teil); }, lagereEin(g, teil) { zustand = lagereEin(zustand, g, teil); },
     lernt: () => zustand.lernt, beendeLernen() { zustand = { ...zustand, lernt: false }; speichere(); }
   });
 }
 catch (e) { anzeige.ladefehler('Dieser Browser kann keine 3D-Bilder zeigen. Probiere es mit einem anderen oder neueren Browser.'); throw e; }
 ablage = erstelleAblage(spiel, { zustand: () => zustand, matte: () => matte, nimm: lege, beiseite: () => lege() }); ablage.zeichne();
-computer = erstelleComputer(spiel, { zustand: () => zustand, gebraucht, setze(neu) { zustand = neu; speichere(); zeigeAusbau(); }, klinge: ton.spiele, beiKauf(zertifikat) { ton.spiele(zertifikat ? 'stempel' : 'muenzen'); } });
+computer = erstelleComputer(spiel, { zustand: () => zustand, matte: () => matte, gebraucht, inseriereMatte() { if (lege()) { zustand = inseriere(zustand, zustand.ablage.length - 1); speichere(); zeigeAusbau(); } }, setze(neu) { zustand = neu; speichere(); zeigeAusbau(); }, klinge: ton.spiele, beiKauf(zertifikat) { ton.spiele(zertifikat ? 'stempel' : 'muenzen'); } });
 erstelleTresor(spiel, { oeffnet: () => ton.spiele('heraus'), nimm(betrag) { if (betrag) { zustand = { ...zustand, geld: zustand.geld + betrag }; speichere(); ton.spiele('muenzen'); zeigeGeld(); } return zustand.geld; } });
 zeigeTon();
 // Installierte Fassung: startet auch ohne Internet. Auf dem Testserver nicht, dort zählt immer die neuste Datei.

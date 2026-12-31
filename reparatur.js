@@ -195,11 +195,17 @@ export function wirfWeg(r, id) {
   return hindernis(r, id) === 'nochDa' ? { ...r, muell: [...r.muell, id] } : r;
 }
 // Beim Altgerät ist jedes Teil gut oder kaputt. Ein gutes kommt ins Lager und ist damit weg von der Matte.
-export const lagert = (r, id) => !!r.alt && hindernis(r, id) === 'nochDa' && !r.kaputt.includes(id);
-export const insLager = (r, id) => lagert(r, id) ? { ...r, muell: [...r.muell, id] } : r;
+// Auch ein neues Teil darf wieder zurück, solange es nicht eingebaut ist.
+const neuDraussen = (r, id) => r.neu.includes(id) && istWeg(r, id) && !(id === 'chip' && r.lose);
+export const lagert = (r, id) => !!r.alt && (neuDraussen(r, id) || hindernis(r, id) === 'nochDa' && !r.kaputt.includes(id));
+export function insLager(r, id) {
+  if (!lagert(r, id)) return r;
+  const neu = { ...r, muell: [...r.muell, id], neu: r.neu.filter(x => x !== id) };
+  return { ...neu, getestet: Math.min(r.getestet || 0, anzahl(neu)) };
+}
 // Der Einkaufszettel: nur Teile, die ich ausgebaut oder ersetzt habe.
 export function teileliste(r) {
-  return r.alt ? [] : plan(r).ersatz.filter(id => istWeg(r, id) || r.neu.includes(id))
+  return plan(r).ersatz.filter(id => istWeg(r, id) || r.neu.includes(id))
     .map(id => ({ id, stand: imMuell(r, id) ? 'kaufen' : !r.neu.includes(id) ? 'ausgebaut' : istWeg(r, id) ? 'einbauen' : 'ersetzt' }));
 }
 
@@ -211,8 +217,8 @@ export function hindernis(r, id) {
   return imMuell(r, id) ? null : 'nochDa';
 }
 export function tausche(r, id) {
-  if (r.alt || hindernis(r, id)) return r;
-  return { ...r, muell: r.muell.filter(x => x !== id), neu: [...r.neu, id], falsch: r.falsch + (fehlerVon(r).some(f => f.teil === id) ? 0 : 1), ...(r.nass && { nass: r.nass.filter(x => x !== id) }) };
+  if (hindernis(r, id)) return r;
+  return { ...r, muell: r.muell.filter(x => x !== id), neu: [...r.neu, id], falsch: r.falsch + (r.alt || fehlerVon(r).some(f => f.teil === id) ? 0 : 1), ...(r.nass && { nass: r.nass.filter(x => x !== id) }) };
 }
 
 // Alle kaputten Teile mit ihrer Art.
@@ -221,7 +227,7 @@ const putzbar = f => f.art === 'staub' || f.teil === 'waermeleitpaste';
 const behoben = (r, f) => r.neu.includes(f.teil) || r.gereinigt && putzbar(f) || !!r.geloetet && f.teil === 'kabel';
 
 // Das Teil, an dem es gerade liegt. null: kein Teil ist schuld.
-export const diagnose = r => fehlerVon(r).find(f => !behoben(r, f))?.teil || null;
+export const diagnose = r => r.alt ? altFehler(r)[0]?.teil || null : fehlerVon(r).find(f => !behoben(r, f))?.teil || null;
 
 // Was der Pinsel gerade erreicht: Buchse, Lüfter, Tonkopf und Objektiv, alte Paste auf dem Prozessor und den Belag nach einem Wasserschaden (nass-Teil).
 export function putzziele(r) {
@@ -271,8 +277,13 @@ export function befund(r, id) {
 const WIRKUNG = { akku: 'dunkel', ladebuchse: 'dunkel', chip: 'dunkel', lautsprecher: 'stumm', luefter: 'heiss', waermeleitpaste: 'heiss', laufwerk: 'knackt', netzteil: 'dunkel', hauptplatine: 'piepst', grafikkarte: 'schwarz', speicherlaufwerk: 'daten',
   tastatur: 'tasten', polster: 'dumpf', treiber: 'einseitig', kabel: 'einseitig', verstaerker: 'rauscht', motor: 'steht', tonkopf: 'dumpf', batteriefach: 'dunkel', objektiv: 'unscharf', verschluss: 'klemmt' };
 export const wirkungVon = (teil, art) => WIRKUNG[teil] || art;
+// Beim Altgerät sind oft mehrere Teile kaputt. Bleibt es dunkel, merkt man vom Rest noch nichts.
+const ALTART = { 'handy-bildschirm': 'flackern', 'tablet-bildschirm': 'taub', 'tablet-flachkabel': 'dunkel', 'pc-arbeitsspeicher': 'piepst', 'laptop-arbeitsspeicher': 'dunkel', 'kassettenspieler-riemen': 'leiert', 'kamera-blitz': 'blitzlos' };
+const ZUERST = ['dunkel', 'piepst', 'heiss', 'schwarz', 'steht'], rang = w => (ZUERST.indexOf(w) + 1 || 9);
+const altFehler = r => r.kaputt.filter(t => !r.neu.includes(t)).map(teil => ({ teil, wirkung: wirkungVon(teil, ALTART[`${r.geraet}-${teil}`]) })).sort((a, b) => rang(a.wirkung) - rang(b.wirkung));
 export function einschalten(r) {
   if (!istGanz(r)) return null;
+  if (r.alt) return altFehler(r)[0]?.wirkung || 'gut';
   // Belag und Pfusch machen das ganze Gerät tot. Erst danach zeigt sich, was sonst noch kaputt ist.
   if (r.nass?.length || aktiv(r.pfusch) && r.pfusch.art !== 'klebeband') return 'dunkel';
   if (aktiv(r.fund) && r.fund.schuld) return SCHULDIG[r.geraet][r.fund.id];
@@ -287,7 +298,16 @@ export const merkeFehlversuch = r => ({ ...r, getestet: anzahl(r) });
 
 // Welcher Hinweis gerade passt. Verrät nie, was defekt ist.
 export function naechsterHinweis(r) {
-  if (r.alt) { const { schritte, ersatz } = plan(r), geht = loesbar(r); return ersatz.some(id => istWeg(r, id) && !imMuell(r, id)) ? 'altSortieren' : Object.keys(schritte).find(h => schritte[h].some(id => geht.includes(id))) || (ersatz.some(id => id !== 'chip' && !istWeg(r, id)) ? 'altSuchen' : 'altLeer'); }
+  if (r.alt) {
+    const { schritte, ersatz } = plan(r), geht = loesbar(r);
+    if (r.lose) return 'anloeten';
+    if (istGanz(r) && r.geprueft && !altFehler(r).length) return 'altLaeuft';
+    if (istGanz(r) && hatFrisches(r)) return 'einschalten';
+    if (ersatz.some(id => istWeg(r, id) && !imMuell(r, id) && !r.neu.includes(id))) return 'altSortieren';
+    if (r.neu.some(id => istWeg(r, id))) return 'einsetzen';
+    if (hatFrisches(r) && !r.muell.length) return 'zusammenbauen';
+    return Object.keys(schritte).find(h => schritte[h].some(id => geht.includes(id))) || (ersatz.some(id => id !== 'chip' && !istWeg(r, id)) ? r.muell.length ? 'altErsatz' : 'altSuchen' : 'altLeer');
+  }
   if (r.lose) return 'anloeten';
   if (istGanz(r)) return hatFrisches(r) ? 'einschalten' : 'anfang';
   if (r.muell.length) return 'ersatz';

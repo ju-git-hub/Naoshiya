@@ -1,6 +1,6 @@
 // Service Worker: Das Spiel startet auch ohne Internet.
 // Nach jeder Änderung an einer Datei VERSION erhöhen, sonst zeigen installierte Apps die alte Fassung.
-const NAME = 'naoshiya-', VERSION = `${NAME}v9`;
+const NAME = 'naoshiya-', VERSION = `${NAME}v10`;
 const DATEIEN = [
   './',
   'index.html',

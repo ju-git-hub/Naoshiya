@@ -103,9 +103,19 @@ export const DEKO = [
 export const VORRAT_AM_ANFANG = { 'handy-bildschirm': 1, 'handy-akku': 1, 'handy-ladebuchse': 1 };
 export const VORRAT_MAX = 9;
 export const ABLAGE_PLAETZE = 3;
-export const INSERATE_PRO_GERAET = 5; // mindestens so viele Inserate von jedem Gerät, das ich reparieren darf
+export const PLATZPREISE = [4000, 6000, 9000, 13000, 18000, 25000]; // jeder weitere Platz auf der Ablage
+export const KUNDENGERAETE_MAX = 4; // so viele Kundengeräte dürfen höchstens auf der Ablage warten
+// Der Gebrauchtmarkt. Wie viel es gibt, schwankt zwischen diesen Zahlen.
+export const INSERATE_PRO_GERAET = [4, 9]; // von jedem Gerät, das ich reparieren darf
+export const INSERATE_TEILE = [4, 9]; // einzelne Ersatzteile, alle zusammen
 export const INSERATE_MIN = 10;
-export const INSERATE_WECHSEL = 3; // so viele alte verschwinden nach jedem Kunden
+export const INSERATE_WEG = .25; // Chance, dass ein Inserat nach einem Kunden verschwindet
+export const GANZ_CHANCE = .25; // so oft läuft ein Gerät im Inserat noch
+// Was ein laufendes Gerät bei gewöhnlichem Markt wert ist
+export const WERT = { handy: 3200, tablet: 4000, konsole: 4200, pc: 8000, laptop: 5600, kopfhoerer: 3000, kassettenspieler: 3000, kamera: 5800 };
+// Nach jedem Kunden springen die Preise um höchstens die Hälfte von `sprung` und streben mit `zurueck` wieder gegen 1.
+export const MARKT = { min: .6, max: 1.5, sprung: .4, zurueck: .15 };
+export const ANGEBOTE_MAX = 3; // so viele Leute bieten gleichzeitig auf dasselbe Gerät
 export const ALTPREIS = .5; // Anteil vom Wert der Teile, die laut Inserat noch gut sein könnten
 // Mit besserem Werkzeug dauert ein Handgriff nur noch so lange. Zu jedem gibt es ein noch besseres.
 export const SCHNELLER = .5, AM_SCHNELLSTEN = .2;

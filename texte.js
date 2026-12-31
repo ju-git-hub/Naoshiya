@@ -127,6 +127,19 @@ export const WAREN = {
 export const ALTNAMEN = { handy: 'Altes Handy', tablet: 'Altes Tablet', konsole: 'Alte Konsole', pc: 'Alter PC', laptop: 'Alter Laptop', kopfhoerer: 'Alter Kopfhörer', kassettenspieler: 'Alter Kassettenspieler', kamera: 'Alte Kamera' };
 export const VERKAEUFER = ['Haruka', 'Daichi', 'Familie Ono', 'Frau Mori', 'Herr Endo', 'Sora', 'Takumi', 'Nana', 'Riku', 'Oma Fumi', 'Kaito', 'Emi', 'Herr Ishida', 'Frau Kondo', 'Jun', 'Mei'];
 export const ORTE = ['Yanaka', 'Nezu', 'Sendagi', 'Ueno', 'Asakusa', 'Koenji', 'Kichijoji', 'Shimokitazawa'];
+// Geräte, die laufen. Der Name des Geräts steht vor dem Titel.
+export const GANZE = [
+  { titel: ', läuft einwandfrei', text: 'Ich habe versehentlich zwei davon.' },
+  { titel: ', kaum gebraucht', text: 'War ein Geschenk. Bitte sagen Sie es niemandem.' },
+  { titel: ' wegen Umzug', text: 'Die neue Wohnung ist kleiner als gedacht.' },
+  { titel: ', gut gepflegt', text: 'Stand immer auf einem Deckchen.' },
+  { titel: ' aus erster Hand', text: 'Die Hand war immer gewaschen.' },
+  { titel: ', getestet', text: 'Läuft, ist geputzt und wartet auf ein neues Zuhause.' },
+  { titel: ' vom Sammler', text: 'Ich brauche Platz für noch mehr davon.' },
+  { titel: ', alles geht', text: 'Meine Enkelin hat alles geprüft. Sie ist sieben und streng.' }
+];
+export const EINZELNE = ['Ausgebaut und geprüft.', 'Falsch bestellt und nie eingebaut.', 'Blieb beim Basteln übrig.', 'Aus einem Gerät, das sonst nicht zu retten war.', 'Wie neu, nur die Schachtel fehlt.', 'Lag jahrelang in der Schublade.'];
+export const INSERATART = { defekt: 'Defekt', ganz: 'Läuft' };
 export const INSERATE = {
   handy: [
     { titel: 'Handy mit Sprung im Glas', text: 'Vom Balkon gefallen. Bis dahin lief es tadellos.', sicher: ['bildschirm'], sonst: .1 },
@@ -271,8 +284,10 @@ export const HINWEIS = {
   nass: 'Auf einigen Teilen ist weisser Belag. Putze ihn mit dem Pinsel weg.',
   wegwerfen: 'Nimm das defekte Teil und zieh es nach unten in den Eimer. Ist es noch gut, tippe es an, dann sitzt es wieder.',
   ersatz: 'Hol das neue Teil links aus dem Lager. Ist keines mehr da, bestell es rechts am Computer.',
-  altSuchen: 'Prüf die Teile mit Lupe und Messgerät und bau sie aus.',
-  altSortieren: 'Gute Teile ziehst du nach unten ins Lager, kaputte in den Eimer.',
+  altSuchen: 'Prüf die Teile mit Lupe und Messgerät. Ersetze die kaputten, oder bau alles Gute fürs Lager aus.',
+  altErsatz: 'Willst du {wen} verkaufen, hol die fehlenden Teile links aus dem Lager. Sonst bau weiter aus, was noch gut ist.',
+  altSortieren: 'Kaputte Teile ziehst du nach unten in den Eimer, gute ins Lager. Tippst du ein gutes an, sitzt es wieder.',
+  altLaeuft: '{Wer} läuft. Am Computer findest du Leute, die das Gerät kaufen.',
   altLeer: 'Hier ist nichts Brauchbares mehr. Entsorge den Rest.',
   einsetzen: 'Tippe auf das neue Teil, um es einzusetzen.',
   anloeten: 'Halte den Lötkolben auf den Chip gedrückt, bis er fest sitzt.',
@@ -310,7 +325,7 @@ export const LERNEN = {
 };
 
 // Der Einkaufszettel, siehe teileliste in reparatur.js.
-export const STAND = { ausgebaut: 'ausgebaut', kaufen: 'bestellen', imLager: 'im Lager', einbauen: 'einbauen', ersetzt: 'ersetzt' };
+export const STAND = { ausgebaut: 'ausgebaut', kaufen: 'bestellen', imLager: 'im Lager', einbauen: 'einbauen', ersetzt: 'ersetzt', fehlt: 'fehlt' };
 
 // Was die Lupe zeigt.
 export const BEFUND = {
@@ -391,7 +406,6 @@ export const MELDUNG = {
   altImLager: 'Das Teil ist gut. Es liegt jetzt in deinem Lager.',
   altKaputt: 'Das Teil ist kaputt. Es gehört in den Eimer.',
   altVoll: 'Davon hast du schon neun Stück, mehr passen nicht ins Lager.',
-  altesGeraet: 'Auf der Matte liegt ein altes Gerät. Dort baust du nur Teile aus.',
   weggeworfenDa: 'Ein neues Teil liegt links im Lager.',
   weggeworfenLeer: 'Davon ist keines mehr im Lager. Bestell es rechts am Computer.',
   leer: 'Davon hast du keines mehr. Bestell es am Computer.',
@@ -405,6 +419,7 @@ export const MELDUNG = {
   nichtsZuLoeten: 'Hier gibt es nichts zu löten.',
   loetstelle: 'Löten kannst du das Kabel nur dort, wo es aus der Muschel kommt.',
   ohneLoeten: 'Für den Chip brauchst du das Zertifikat Löten vom Computer. Bis dahin ist der Chip nie das Problem.',
+  ohneLoetenAlt: 'Für den Chip brauchst du das Zertifikat Löten vom Computer.',
   imVorrat: 'Liegt schon bereit und passt {zum} auf der Matte.'
 };
 // Was das Prüfgerät nach dem Einschalten meldet

@@ -1,5 +1,5 @@
 // Spielstand auf diesem Gerät. Inhalt: { zustand, auftrag, reparatur }.
-import { KUNDEN, STIMMUNGEN, PREISE, VORRAT_MAX, ABLAGE_PLAETZE } from './werte.js';
+import { KUNDEN, STIMMUNGEN, PREISE, VORRAT_MAX, ABLAGE_PLAETZE, PLATZPREISE, MARKT } from './werte.js';
 import { GERAETE, SCHULDIG, ANDENKEN, KLEBT, PFUSCH, WASSERTEILE, kennt } from './reparatur.js';
 import { kenntArtikel } from './laden.js';
 
@@ -9,10 +9,12 @@ const SCHLUESSEL = 'naoshiya-spielstand', FORM = 1;
 function ergaenze({ geraete, ...z }) {
   const ausbau = Array.isArray(z.ausbau) ? z.ausbau.filter((id, i, alle) => kenntArtikel(id) && alle.indexOf(id) === i) : ['loeten'];
   const vorrat = Object.fromEntries(Object.entries(z.vorrat || {}).filter(([k, n]) => { const [g, t] = k.split('-'); return PREISE[g]?.[t] && Number.isInteger(n) && n >= 0 && n <= VORRAT_MAX; }));
-  const ablage = (Array.isArray(z.ablage) ? z.ablage : []).map(pruefePaar).filter(x => x?.reparatur).slice(0, ABLAGE_PLAETZE);
-  const inserate = (Array.isArray(z.inserate) ? z.inserate : []).filter(i => i && GERAETE[i.geraet] && typeof i.text === 'string' && i.preis > 0 && Number.isFinite(i.nr) && kaputtGut(i));
+  const plaetze = Number.isInteger(z.plaetze) ? Math.min(ABLAGE_PLAETZE + PLATZPREISE.length, Math.max(ABLAGE_PLAETZE, z.plaetze)) : ABLAGE_PLAETZE;
+  const markt = m => Object.fromEntries(Object.entries(m || {}).filter(([g, n]) => GERAETE[g] && n >= MARKT.min && n <= MARKT.max));
+  const ablage = (Array.isArray(z.ablage) ? z.ablage : []).map(pruefePaar).filter(x => x?.reparatur).slice(0, plaetze);
+  const inserate = (Array.isArray(z.inserate) ? z.inserate : []).filter(i => i && GERAETE[i.geraet] && typeof i.text === 'string' && i.preis > 0 && Number.isFinite(i.nr) && kaputtGut(i) && (i.art !== 'teil' || PREISE[i.geraet][i.teil])).map(i => ({ ...i, art: i.art || 'defekt', basis: i.basis > 0 ? i.basis : i.preis }));
   const k = z.kredit, kredit = k && [k.betrag, k.rest, k.rate].every(n => Number.isFinite(n) && n > 0) && k.zins >= 0 ? k : null;
-  return { ...z, kredit, ausbau, vorrat, ablage, inserate, lernt: z.lernt === true, neu: ausbau.includes(z.neu) && GERAETE[z.neu] ? z.neu : null };
+  return { ...z, kredit, ausbau, vorrat, plaetze, markt: markt(z.markt), marktVorher: markt(z.marktVorher), ablage, inserate, lernt: z.lernt === true, neu: ausbau.includes(z.neu) && GERAETE[z.neu] ? z.neu : null };
 }
 
 const kaputtGut = x => Array.isArray(x.kaputt) && x.kaputt.every(t => GERAETE[x.geraet].ersatz.includes(t));
@@ -29,7 +31,8 @@ function pruefePaar(paar) {
   const g = GERAETE[geraet], reparaturGut = r && (auftragGut ? (r.defekt === null ? a.ursache === 'ohne' : kennt(geraet, r.defekt)) && sonderGut(geraet, r) : kaputtGut(r) && typeof r.text === 'string') && Array.isArray(r.raus) && r.raus.every(x => g.teile[x])
     && Array.isArray(r.neu) && r.neu.every(x => g.ersatz.includes(x))
     && (r.muell === undefined || Array.isArray(r.muell) && r.muell.every(x => g.ersatz.includes(x) && r.raus.includes(x)));
-  return { auftrag: auftragGut ? a : null, reparatur: reparaturGut ? { ...r, geraet, muell: r.muell || [] } : null };
+  const v = !auftragGut && Array.isArray(paar.verkauf?.angebote) && paar.verkauf.angebote.every(x => x?.preis > 0 && Number.isFinite(x.nr) && typeof x.von === 'string') ? paar.verkauf : null;
+  return { auftrag: auftragGut ? a : null, reparatur: reparaturGut ? { ...r, geraet, muell: r.muell || [] } : null, ...(v && { verkauf: v }) };
 }
 
 export function pruefe(s) {

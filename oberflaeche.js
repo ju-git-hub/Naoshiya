@@ -51,7 +51,7 @@ export function erstelleOberflaeche(spiel, { beiBlick, beiStimmung }) {
       stimmung.querySelector('span').textContent = STIMMUNGEN.find(s => s.id === id).name;
     },
     mitte(wort) { blicke.querySelector('[data-ansicht=vorne]').firstChild.data = wort; },
-    // `reicht`: Ein Punkt am Knopf zum Computer zeigt, dass ein Zertifikat bezahlbar ist.
+    // `reicht`: Ein Punkt am Knopf zum Computer zeigt, dass ein Zertifikat bezahlbar ist oder jemand etwas von mir kaufen will.
     zeigeGeld(n, reicht) {
       bezahlbar.hidden = !reicht;
       const neu = yen(n), war = geld.textContent; geld.textContent = neu;

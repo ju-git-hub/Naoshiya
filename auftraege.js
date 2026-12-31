@@ -1,11 +1,11 @@
 // Wer kommt wann mit welchem Problem. Reine Regeln ohne Bildschirm, damit testbar.
-import { KUNDEN, ANZEICHEN, STIMMUNGEN, ERSTE_STIMMUNG, KUNDEN_PRO_STIMMUNG, KUNDE_PAUSE, GERN_GEWICHT, STARTGELD, VORRAT_AM_ANFANG, SONDER_AB, SONDER_CHANCE } from './werte.js';
+import { KUNDEN, ANZEICHEN, STIMMUNGEN, ERSTE_STIMMUNG, KUNDEN_PRO_STIMMUNG, KUNDE_PAUSE, GERN_GEWICHT, STARTGELD, VORRAT_AM_ANFANG, ABLAGE_PLAETZE, SONDER_AB, SONDER_CHANCE } from './werte.js';
 import { GRUSS, PROBLEM, DANKE, WASSER, VERPFUSCHT, GEFLICKT } from './texte.js';
 import { SCHULDIG, ANDENKEN, KLEBT, PFUSCH, WASSERTEILE, teilVon, wirkungVon } from './reparatur.js';
 import { geraeteVon, hat } from './laden.js';
 
 export function neuerZustand() {
-  return { stimmung: ERSTE_STIMMUNG, bedient: 0, letzteKunden: [], geld: STARTGELD, schuld: 0, kredit: null, letzterFehler: null, ausbau: [], vorrat: { ...VORRAT_AM_ANFANG }, ablage: [], inserate: [], neu: null, lernt: true };
+  return { stimmung: ERSTE_STIMMUNG, bedient: 0, letzteKunden: [], geld: STARTGELD, schuld: 0, kredit: null, letzterFehler: null, ausbau: [], vorrat: { ...VORRAT_AM_ANFANG }, ablage: [], plaetze: ABLAGE_PLAETZE, inserate: [], markt: {}, marktVorher: {}, neu: null, lernt: true };
 }
 
 const eines = (liste, zufall) => liste[Math.floor(zufall() * liste.length)];
