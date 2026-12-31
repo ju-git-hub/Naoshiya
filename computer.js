@@ -1,19 +1,20 @@
-// Der Computer rechts im Wagen: Zertifikate, Werkzeug, Deko und Ersatzteile auf Vorrat.
+// Der Computer rechts im Wagen: Zertifikate, Werkzeug, Deko, Ersatzteile fürs Lager und alte Geräte.
 import { ZERTIFIKATE, WERKZEUGE, DEKO, PREISE, LOHN } from './werte.js';
-import { WAREN, TEILNAMEN, GERAETENAMEN } from './texte.js';
+import { WAREN, TEILNAMEN, GERAETENAMEN, ALTNAMEN } from './texte.js';
+import { ZEICHEN } from './ablage.js';
+import { kaufeAlt, altHindernis } from './altgeraete.js';
 import { erstelleWuerfeltisch } from './wuerfeltisch.js';
-import { hat, kaufe, kaufHindernis, geraeteVon, bestelle, bestellHindernis, vorratVon, vorratPreis, yen } from './laden.js';
+import { hat, kaufe, kaufHindernis, geraeteVon, bestelle, bestellHindernis, vorratVon, teilPreis, yen } from './laden.js';
 
 const BILD = { pinsel: 'werkzeug-pinsel', lampe: 'deko-lampe', lupe: 'werkzeug-lupe', loetspitze: 'hand-loetkolben', schrauber: 'werkzeug-schraubenzieher' };
-const ZEICHEN = {
-  loeten: '<path d="M5 27l5-3 13-13 4 4-13 13-6 2zM19 15l4 4M9 9c-2-2 2-3 0-5M14 8c-2-2 2-3 0-5"/>',
-  tablet: '<rect x="7" y="3" width="18" height="26" rx="3"/><path d="M14 25.500h4"/>',
-  konsole: '<rect x="3" y="9" width="26" height="14" rx="3"/><path d="M7 14h11M7 18h6"/><circle cx="24" cy="16" r="2"/>',
-  pc: '<rect x="9" y="3" width="14" height="26" rx="2"/><path d="M13 8h6M13 12h6"/><circle cx="16" cy="22" r="3"/>'
+// Was über der Liste steht
+const ERKLAERUNG = {
+  material: 'Bestellte Teile liegen sofort links in deinem Lager.',
+  altgeraete: 'Gebrauchtes von Leuten aus dem Quartier. Was noch gut ist, siehst du erst beim Zerlegen. Gekauftes liegt auf deiner Ablage.'
 };
-const REITER = ['zertifikate', 'werkzeug', 'deko', 'material', 'wuerfeln'];
+const REITER = ['zertifikate', 'werkzeug', 'deko', 'material', 'altgeraete', 'wuerfeln'];
 
-export function erstelleComputer(spiel, { zustand, setze, beiKauf, klinge }) {
+export function erstelleComputer(spiel, { zustand, setze, gebraucht, beiKauf, klinge }) {
   const laden = spiel.querySelector('#laden'), waren = laden.querySelector('.waren'), konto = laden.querySelector('.konto'), reiter = laden.querySelector('.reiter');
   let offen = 'zertifikate';
 
@@ -41,28 +42,36 @@ export function erstelleComputer(spiel, { zustand, setze, beiKauf, klinge }) {
     return geraeteVon(zustand()).map(g => {
       const gruppe = el('li', 'vorrat'), liste = el('ul'); gruppe.append(el('h3', '', GERAETENAMEN[g]), liste);
       for (const teil of Object.keys(PREISE[g])) {
-        const li = el('li'), n = vorratVon(zustand(), g, teil), grund = bestellHindernis(zustand(), g, teil);
-        li.append(el('span', 'teil', TEILNAMEN[teil]), el('span', 'anzahl', n ? `${n} im Regal` : ''), kasse(vorratPreis(g, teil), grund === 'voll' ? 'Regal voll' : grund, 'Bestellen', `${TEILNAMEN[teil]} für ${GERAETENAMEN[g]}`, z => bestelle(z, g, teil)));
+        const li = el('li'), n = vorratVon(zustand(), g, teil), noetig = gebraucht(g, teil), grund = bestellHindernis(zustand(), g, teil, noetig), rechnung = !grund && zustand().geld < teilPreis(g, teil);
+        li.append(el('span', 'teil', TEILNAMEN[teil]), el('span', 'anzahl', n ? `${n} im Lager` : noetig ? 'Fehlt auf der Matte' : ''), kasse(teilPreis(g, teil), grund === 'voll' ? 'Lager voll' : grund, rechnung ? 'Auf Rechnung' : 'Bestellen', `${TEILNAMEN[teil]} für ${GERAETENAMEN[g]}`, z => bestelle(z, g, teil, noetig)));
         liste.append(li);
       }
       return gruppe;
     });
+  }
+  function altgeraet({ nr, geraet, text, preis }) {
+    const li = el('li', 'inserat'), z = el('span', 'zeichen'), worte = el('div', 'worte'), grund = altHindernis(zustand(), nr);
+    z.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${ZEICHEN[geraet]}</svg>`;
+    worte.append(el('h3', '', ALTNAMEN[geraet]), el('p', '', text));
+    li.append(z, worte, kasse(preis, grund === 'voll' ? 'Ablage voll' : grund, 'Kaufen', `${ALTNAMEN[geraet]}, ${nr}`, s => kaufeAlt(s, nr))); return li;
   }
   const zeigeKonto = () => { konto.textContent = yen(zustand().geld); };
   const wuerfeltisch = erstelleWuerfeltisch({ zustand, setze(neu) { setze(neu); zeigeKonto(); }, klinge });
   function zeichne() {
     const fokus = document.activeElement?.dataset?.was, oben = waren.scrollTop;
     zeigeKonto();
-    reiter.style.setProperty('--stelle', REITER.indexOf(offen));
+    const stelle = REITER.indexOf(offen); for (const [n, w] of [['--stelle', stelle], ['--spalte', stelle % 3], ['--zeile', Math.floor(stelle / 3)]]) reiter.style.setProperty(n, w);
     reiter.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.reiter === offen));
-    laden.querySelector('.rabatt').hidden = offen !== 'material';
+    const erklaerung = laden.querySelector('.rabatt'); erklaerung.textContent = ERKLAERUNG[offen] || ''; erklaerung.hidden = !ERKLAERUNG[offen];
     waren.dataset.art = offen;
-    waren.replaceChildren(...(offen === 'zertifikate' ? ZERTIFIKATE.map(a => ware(a, true)) : offen === 'material' ? material() : offen === 'wuerfeln' ? [wuerfeltisch()] : (offen === 'werkzeug' ? WERKZEUGE : DEKO).map(a => ware(a))));
+    waren.replaceChildren(...(offen === 'zertifikate' ? ZERTIFIKATE.map(a => ware(a, true)) : offen === 'material' ? material() : offen === 'altgeraete' ? zustand().inserate.map(altgeraet) : offen === 'wuerfeln' ? [wuerfeltisch()] : (offen === 'werkzeug' ? WERKZEUGE : DEKO).map(a => ware(a))));
     waren.scrollTop = oben;
     if (fokus) ([...waren.querySelectorAll('.holen')].find(k => k.dataset.was === fokus) || laden.querySelector('.zu')).focus({ preventScroll: true });
   }
   reiter.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { offen = b.dataset.reiter; waren.scrollTop = 0; zeichne(); } });
   laden.querySelector('.zu').onclick = () => laden.close();
   laden.addEventListener('click', e => { if (e.target === laden) laden.close(); }); // neben dem Bildschirm
-  spiel.querySelector('#rechner').onclick = () => { laden.showModal(); zeichne(); };
+  function oeffne(seite) { if (seite) { offen = seite; waren.scrollTop = 0; } if (!laden.open) laden.showModal(); zeichne(); }
+  spiel.querySelector('#rechner').onclick = () => oeffne();
+  return { oeffne };
 }

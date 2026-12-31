@@ -1,5 +1,5 @@
 // Geld, Lohn und alles, was man kaufen kann. Ohne Bildschirm.
-import { PREISE, LOHN, TRINKGELD, GERAETE_AM_ANFANG, ZERTIFIKATE, WERKZEUGE, DEKO, VORRAT_RABATT, VORRAT_MAX } from './werte.js';
+import { PREISE, LOHN, TRINKGELD, ZUSCHLAG, FINDERLOHN, GERAETE_AM_ANFANG, ZERTIFIKATE, WERKZEUGE, DEKO, VORRAT_MAX } from './werte.js';
 
 // --- Laden am Computer ---
 const KATALOG = [...ZERTIFIKATE, ...WERKZEUGE, ...DEKO];
@@ -26,31 +26,36 @@ export function kaufe(zustand, id) {
 // --- Ersatzteile ---
 export const vorratVon = (zustand, geraet, teil) => zustand.vorrat[`${geraet}-${teil}`] || 0;
 const setzeVorrat = (zustand, geraet, teil, n) => ({ ...zustand, vorrat: { ...zustand.vorrat, [`${geraet}-${teil}`]: n } });
-export const vorratPreis = (geraet, teil) => Math.round(PREISE[geraet][teil] * (1 - VORRAT_RABATT) / 10) * 10;
-export function bestellHindernis(zustand, geraet, teil) {
-  return vorratVon(zustand, geraet, teil) >= VORRAT_MAX ? 'voll' : zustand.geld < vorratPreis(geraet, teil) ? 'geld' : null;
+export const teilPreis = (geraet, teil) => PREISE[geraet][teil];
+// `dringend`: Das Teil fehlt gerade auf der Matte. Dann geht es auch ohne Geld auf Rechnung,
+// der Rest wird vom nächsten Lohn abgezogen. So bleibt man nie stecken, und das Geld fällt nie unter null.
+export function bestellHindernis(zustand, geraet, teil, dringend = false) {
+  return vorratVon(zustand, geraet, teil) >= VORRAT_MAX ? 'voll' : zustand.geld < teilPreis(geraet, teil) && !(dringend && !vorratVon(zustand, geraet, teil)) ? 'geld' : null;
 }
-export function bestelle(zustand, geraet, teil) {
-  if (bestellHindernis(zustand, geraet, teil)) return zustand;
-  return setzeVorrat({ ...zustand, geld: zustand.geld - vorratPreis(geraet, teil) }, geraet, teil, vorratVon(zustand, geraet, teil) + 1);
+export function bestelle(zustand, geraet, teil, dringend = false) {
+  if (bestellHindernis(zustand, geraet, teil, dringend)) return zustand;
+  const rest = zustand.geld - teilPreis(geraet, teil);
+  return lagereEin({ ...zustand, geld: Math.max(0, rest), schuld: zustand.schuld + Math.max(0, -rest) }, geraet, teil);
 }
-// Am Regal: zuerst aus dem Vorrat, sonst zum vollen Preis.
-// Fehlt Geld, wird der Rest später vom Lohn abgezogen. Unter null geht es nie.
+export function lagereEin(zustand, geraet, teil) {
+  const n = vorratVon(zustand, geraet, teil);
+  return n >= VORRAT_MAX ? zustand : setzeVorrat(zustand, geraet, teil, n + 1);
+}
+// Aus dem Lager nehmen. Ist nichts da, bleibt alles, wie es ist.
 export function nimmTeil(zustand, geraet, teil) {
   const n = vorratVon(zustand, geraet, teil);
-  if (n) return setzeVorrat(zustand, geraet, teil, n - 1);
-  const rest = zustand.geld - PREISE[geraet][teil];
-  return { ...zustand, geld: Math.max(0, rest), schuld: zustand.schuld + Math.max(0, -rest) };
+  return n ? setzeVorrat(zustand, geraet, teil, n - 1) : zustand;
 }
 
 // --- Lohn ---
 export function rechnung(zustand, reparatur) {
   const trinkgeld = reparatur.falsch ? 0 : TRINKGELD;
-  const lohn = LOHN[reparatur.geraet];
-  return { lohn, trinkgeld, abzug: Math.min(zustand.schuld, lohn + trinkgeld) };
+  const lohn = LOHN[reparatur.geraet], zuschlag = Object.keys(ZUSCHLAG).reduce((s, k) => s + (reparatur[k] ? ZUSCHLAG[k] : 0), 0);
+  const finderlohn = reparatur.fund?.weg && !reparatur.fund.schuld ? FINDERLOHN : 0, ganz = lohn + zuschlag + trinkgeld + finderlohn;
+  return { lohn, zuschlag, trinkgeld, finderlohn, ganz, abzug: Math.min(zustand.schuld, ganz) };
 }
 export function zahleLohn(zustand, reparatur) {
-  const { lohn, trinkgeld, abzug } = rechnung(zustand, reparatur);
-  return { ...zustand, geld: zustand.geld + lohn + trinkgeld - abzug, schuld: zustand.schuld - abzug };
+  const { ganz, abzug } = rechnung(zustand, reparatur);
+  return { ...zustand, geld: zustand.geld + ganz - abzug, schuld: zustand.schuld - abzug };
 }
 export const yen = n => '¥ ' + String(n).replace(/\B(?=(\d{3})+$)/g, '’');

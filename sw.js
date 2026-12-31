@@ -1,11 +1,18 @@
 // Service Worker: Das Spiel startet auch ohne Internet.
 // Nach jeder Änderung an einer Datei VERSION erhöhen, sonst zeigen installierte Apps die alte Fassung.
-const NAME = 'naoshiya-', VERSION = `${NAME}v2`;
+const NAME = 'naoshiya-', VERSION = `${NAME}v8`;
 const DATEIEN = [
   './',
   'index.html',
+  'ablage.js',
+  'altgeraete.js',
   'apple-touch-icon.png',
   'auftraege.js',
+  'beigaben.js',
+  'laptop.js',
+  'kopfhoerer.js',
+  'kassettenspieler.js',
+  'kamera.js',
   'computer.js',
   'computer.webp',
   'deko-bonsai.webp',
@@ -19,6 +26,14 @@ const DATEIEN = [
   'deko-windspiel.webp',
   'einfuehrung.js',
   'formen.js',
+  'fund-ameisen.webp',
+  'fund-blatt.webp',
+  'fund-haar.webp',
+  'fund-kranich.webp',
+  'fund-muenze.webp',
+  'fund-schluessel.webp',
+  'fund-schraube.webp',
+  'fund-zettel.webp',
   'gasse-abend.webp',
   'gasse-morgen.webp',
   'gasse-nacht.webp',
@@ -78,17 +93,19 @@ const DATEIEN = [
   'werkzeug-saugnapf.webp',
   'werkzeug-schraubenzieher.webp',
   'werte.js',
+  'wuerfelbecher.webp',
+  'wuerfeltisch.webp',
   'wuerfeln.js',
   'wuerfeltisch.js',
 ];
 
-// Alle Dateien einer Version gehören zusammen. Eine neue Version gilt, sobald das Spiel einmal ganz geschlossen war.
+// Alle Dateien einer Version gehören zusammen. Eine neue Version gilt sofort, das Spiel lädt am Titelbild neu.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))));
+  self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))));
 });
 // Nur eigene alte Versionen löschen: Unter derselben Adresse liegen noch andere Apps.
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(namen => Promise.all(namen.filter(n => n.startsWith(NAME) && n !== VERSION).map(n => caches.delete(n)))));
+  e.waitUntil(caches.keys().then(namen => Promise.all(namen.filter(n => n.startsWith(NAME) && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;

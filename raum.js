@@ -6,11 +6,17 @@ const ANSICHTEN = ['links', 'vorne', 'rechts'];
 const PFOSTEN = 48; // Breite wie in style.css
 const FEDER = 'cubic-bezier(.22, 1, .36, 1)';
 
+// Auf fast quadratischen Bildschirmen (aufgeklapptes Falthandy) ist so viel der Bildbreite zu sehen,
+// dass Regal, Fenster und Computer ohne Ziehen Platz haben. Darunter kommt der Tresen.
+const SICHTBAR = .72;
+// Auf der Matte stehen Zettel, Gerät und Werkzeug dort aber schon untereinander.
+export const gestapelt = (b, h) => b < h * 1.2;
+
 // Wie gross das Bild sein muss, damit es das Fenster füllt. Im Hochformat bleibt
 // am Fenster unten Platz für den Zettel, die Regale (seitlich) füllen fast die ganze Höhe.
 export function masse(b, h, seitlich = false) {
-  const hoch = b < h;
-  const sicht = !hoch ? h : seitlich ? h - 84 : Math.min(h * .66, h - 250);
+  const hoch = b < h * .8;
+  const sicht = !hoch ? gestapelt(b, h) ? Math.min(h, b / SICHTBAR / FORMAT) : h : seitlich ? h - 84 : Math.min(h * .66, h - 250);
   const breite = Math.max(b, sicht * FORMAT), hoehe = breite / FORMAT;
   return { hoch, sicht, breite, hoehe, oben: (sicht - hoehe) * (seitlich ? .7 : .45) };
 }
@@ -37,7 +43,7 @@ export function erstelleRaum(spiel, beiBlick) {
   function setzeSchub(a, x) { schub[a] = begrenze(x, m[a].breite, innerWidth); welten[a].style.setProperty('--schub', schub[a] + 'px'); }
   function anpassen() {
     m = Object.fromEntries(ANSICHTEN.map(a => [a, masse(innerWidth, innerHeight, a !== 'vorne')]));
-    spiel.classList.toggle('hoch', m.vorne.hoch);
+    spiel.classList.toggle('hoch', m.vorne.hoch); spiel.classList.toggle('stapel', gestapelt(innerWidth, innerHeight));
     // Die Masse vom Fenster gelten auch für den Zettel, die Regale haben eigene.
     for (const [el, w] of [[spiel, m.vorne], [welten.links.parentNode, m.links], [welten.rechts.parentNode, m.rechts]])
       for (const n of ['sicht', 'breite', 'hoehe', 'oben']) el.style.setProperty('--' + n, w[n] + 'px');
@@ -49,7 +55,8 @@ export function erstelleRaum(spiel, beiBlick) {
     if (!ANSICHTEN.includes(a)) return;
     ansicht = a;
     streifen.classList.add('gleitet');
-    if (mittig) setzeSchub(a, 0);
+    // Auf schmalen Bildschirmen steht rechts der Computer in der Mitte, sonst wäre er nicht zu sehen.
+    if (mittig) setzeSchub(a, a === 'rechts' && m.vorne.hoch ? -.176 * m.rechts.breite : 0);
     streifen.style.setProperty('--weg', weg() + 'px');
     beiBlick(a);
   }
@@ -170,9 +177,10 @@ export function erstelleRaum(spiel, beiBlick) {
   }
   async function kundeGeht() {
     await gehe(-seite, false, ZEITEN.gehen);
-    kunde.hidden = true; kunde.getAnimations().forEach(a => a.cancel()); atem.replaceChildren();
+    kundeWeg();
   }
 
   anpassen();
-  return { schaue, rueckeRegal, setzeStimmung, kundeKommt, kundeGeht, zeige, get ansicht() { return ansicht; } };
+  function kundeWeg() { kunde.hidden = true; kunde.getAnimations().forEach(a => a.cancel()); atem.replaceChildren(); }
+  return { schaue, rueckeRegal, kundeWeg, setzeStimmung, kundeKommt, kundeGeht, zeige, get ansicht() { return ansicht; } };
 }

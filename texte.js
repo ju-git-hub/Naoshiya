@@ -22,27 +22,83 @@ export const PROBLEM = {
   'konsole-tot': ['Meine Konsole macht keinen Wank mehr, nicht einmal das Lämpchen leuchtet.', 'Es hat kurz geknallt, und seither ist die Konsole tot.'],
   'pc-start': ['Mein PC piepst nur noch und startet nicht.', 'Der PC geht an, piepst dreimal und geht wieder aus.'],
   'pc-bild': ['Der PC läuft, ich höre ihn. Aber der Bildschirm bleibt schwarz.', 'Seit heute zeigt der PC kein Bild mehr.'],
-  'pc-daten': ['Der PC sagt, er finde seine Daten nicht. Da sind alle meine Fotos drauf.', 'Mein PC startet, und dann steht da, es fehle ein Laufwerk.']
+  'pc-daten': ['Der PC sagt, er finde seine Daten nicht. Da sind alle meine Fotos drauf.', 'Mein PC startet, und dann steht da, es fehle ein Laufwerk.'],
+  'laptop-tot': ['Mein Laptop geht nicht mehr an. Morgen muss ich damit arbeiten.', 'Der Laptop bleibt schwarz, auch wenn er eingesteckt ist.'],
+  'laptop-heiss': ['Mein Laptop wird so heiss, dass ich ihn nicht mehr auf den Knien haben kann. Dann geht er aus.', 'Der Laptop schaltet sich nach fünf Minuten von selbst ab.'],
+  'laptop-tasten': ['Der Laptop schreibt kein E mehr. Versuchen Sie einmal, ohne E zu schreiben.', 'Seit gestern fehlen in all meinen Mails Buchstaben. Der Laptop verschluckt sie einfach.'],
+  'kopfhoerer-einseitig': ['Mein Kopfhörer spielt nur noch auf einer Seite.', 'Ich höre im Kopfhörer nur noch die halbe Band.'],
+  'kopfhoerer-rauscht': ['Im Kopfhörer rauscht es, als sässe ich am Meer. Leider auch ohne Meer.', 'Mein Kopfhörer rauscht so laut, dass ich die Musik kaum noch höre.'],
+  'kopfhoerer-dumpf': ['Mein Kopfhörer klingt ganz dünn, und an den Ohren bröselt etwas.', 'Der Kopfhörer hält nicht mehr dicht. Der ganze Bus hört meine Musik mit.'],
+  'kassette-tot': ['Mein alter Kassettenspieler macht nichts mehr, auch mit neuen Batterien.', 'Der Kassettenspieler lag zehn Jahre im Schrank. Jetzt will er nicht mehr.'],
+  'kassette-steht': ['Ich drücke auf Start, und im Kassettenspieler dreht sich nichts.', 'Der Kassettenspieler leuchtet zwar, aber das Band steht still.'],
+  'kassette-leiert': ['Mein Kassettenspieler leiert. Alle Lieder klingen nach Schiffsreise.', 'Der Kassettenspieler wird mitten im Lied langsamer und dann wieder schneller.'],
+  'kassette-dumpf': ['Mein Kassettenspieler klingt, als läge ein Kissen darauf.', 'Auf dem Kassettenspieler verstehe ich die Texte nicht mehr, alles klingt dumpf.'],
+  'kamera-tot': ['Meine Kamera geht nicht mehr an, und am Samstag ist die Hochzeit.', 'Die Kamera macht keinen Wank mehr. Geladen habe ich sie die ganze Nacht.'],
+  'kamera-dunkel': ['Am Abend werden alle Bilder schwarz. Früher hat die Kamera dabei aufgeleuchtet.', 'Tagsüber macht die Kamera schöne Bilder, in der Bar sieht man gar nichts.'],
+  'kamera-unscharf': ['Auf meinen Bildern sieht alles nach Nebel aus. Es war aber gar kein Nebel.', 'Die Kamera macht nur noch verschwommene Bilder.'],
+  'kamera-klemmt': ['Ich drücke ab, und die Kamera macht nur noch ein halbes Klick.', 'Bei der Kamera ist auf jedem Bild ein schwarzer Balken.']
 };
+
+// Wasserschaden. Das Gerät ist immer ganz tot, darum passen die Sätze zu allen.
+export const WASSER = [
+  'Mir ist der Tee umgekippt, genau darüber. Seither geht gar nichts mehr.',
+  'Ich bin damit in den Regen gekommen. Seither rührt sich nichts.',
+  'Meine Katze hat die Blumenvase umgeworfen. Jetzt tut sich nichts mehr.',
+  'Es stand über Nacht unter dem undichten Fenster. Nun ist alles tot.'
+];
+// Jemand hat schon daran geschraubt, und seither geht es nicht mehr an.
+export const VERPFUSCHT = [
+  'Mein Cousin wollte mir beim Reparieren helfen. Seither geht gar nichts mehr.',
+  'Ich habe es selbst aufgeschraubt und wieder zugemacht. Jetzt tut sich gar nichts mehr.',
+  'Der letzte Laden war sehr billig. Zu Hause ging dann gar nichts mehr.'
+];
+// Steht vor dem gewöhnlichen Problem, wenn Klebeband im Gerät ist.
+export const GEFLICKT = ['Ich habe es schon einmal selbst geflickt, das hielt leider nicht lange.', 'Mein Mitbewohner hat daran herumgebastelt, fragen Sie lieber nicht.', 'Ein Freund von mir hat es zusammengeflickt.'];
+
+// Fundsachen im Gerät. lupe: was ich sehe, weg: wenn ich sie herausnehme.
+const GEHOERT_IHM = 'Du gibst es mit dem Gerät zurück.';
+export const FUND = {
+  schraube: { lupe: 'Eine lose Schraube liegt quer über den Kontakten.', weg: 'Die lose Schraube ist draussen. Sie hat einen Kurzschluss gemacht.' },
+  ameisen: { lupe: 'Drei Ameisen tragen einen Krümel über die Kontakte.', weg: 'Die Ameisen sitzen wieder draussen in der Gasse, samt Krümel.' },
+  haar: { lupe: 'Ein dicker Ballen aus Staub und Katzenhaar. Da kommt keine Luft durch.', weg: 'Der Haarballen ist draussen. Jetzt kommt wieder Luft durch.' },
+  muenze: { lupe: 'Eine alte Münze mit einem Loch in der Mitte.', weg: 'Eine alte Münze, wohl ein Glücksbringer. ' + GEHOERT_IHM },
+  zettel: { lupe: 'Ein gefalteter Zettel, mit einem Faden zugebunden.', weg: 'Aussen steht: «Bitte nicht wieder fallen lassen.» ' + GEHOERT_IHM },
+  blatt: { lupe: 'Ein getrocknetes Ginkgoblatt.', weg: 'Ein Ginkgoblatt vom letzten Herbst. ' + GEHOERT_IHM },
+  kranich: { lupe: 'Ein winziger Kranich aus Papier.', weg: 'Ein gefalteter Kranich, der soll Glück bringen. ' + GEHOERT_IHM },
+  schluessel: { lupe: 'Ein kleiner Schlüssel aus Messing.', weg: 'Diesen Schlüssel hat bestimmt jemand gesucht. ' + GEHOERT_IHM }
+};
+export const PFUSCHTEXT = {
+  klebeband: { lupe: 'Da klebt altes Band. Was darunter ist, siehst du erst, wenn es weg ist.', weg: 'Das Klebeband ist ab. Schau dir das Teil darunter an.' },
+  schraube: { lupe: 'Diese Schraube ist viel zu lang. Sie drückt auf die Platine.', weg: 'Die zu lange Schraube ist draussen, die richtige sitzt.' },
+  lot: { lupe: 'Ein dicker Klumpen Lötzinn verbindet, was nicht zusammengehört.', weg: 'Der Klumpen ist weg, die Kontakte sind wieder frei.' }
+};
+// Befunde, die für jedes Teil gleich lauten
+export const BEFUND_ALLE = { nass: 'Weisser Belag von einem Wasserschaden. Was darunter ist, zeigt sich nach dem Putzen.', band: PFUSCHTEXT.klebeband.lupe };
 
 export const TEILNAMEN = {
   bildschirm: 'Bildschirm', akku: 'Akku', ladebuchse: 'Ladebuchse', chip: 'Chip', flachkabel: 'Flachkabel', lautsprecher: 'Lautsprecher',
   luefter: 'Lüfter', laufwerk: 'Laufwerk', netzteil: 'Netzteil',
-  arbeitsspeicher: 'Arbeitsspeicher', grafikkarte: 'Grafikkarte', speicherlaufwerk: 'Festplatte', hauptplatine: 'Hauptplatine'
+  arbeitsspeicher: 'Arbeitsspeicher', grafikkarte: 'Grafikkarte', speicherlaufwerk: 'Festplatte', hauptplatine: 'Hauptplatine',
+  tastatur: 'Tastatur', polster: 'Ohrpolster', treiber: 'Lautsprecher', kabel: 'Kabel', verstaerker: 'Platine', riemen: 'Riemen', motor: 'Motor', tonkopf: 'Tonkopf', batteriefach: 'Batteriefach',
+  objektiv: 'Objektiv', verschluss: 'Verschluss', blitz: 'Blitz'
 };
 export const WERKZEUGNAMEN = {
   schraubenzieher: 'Schraubenzieher', plektrum: 'Plektrum', saugnapf: 'Saugnapf', lupe: 'Lupe',
   messgeraet: 'Messgerät', loetkolben: 'Lötkolben', pinsel: 'Pinsel'
 };
 
-export const GERAETENAMEN = { handy: 'Handy', tablet: 'Tablet', konsole: 'Konsole', pc: 'PC' };
+export const GERAETENAMEN = { handy: 'Handy', tablet: 'Tablet', konsole: 'Konsole', pc: 'PC', laptop: 'Laptop', kopfhoerer: 'Kopfhörer', kassettenspieler: 'Kassettenspieler', kamera: 'Kamera' };
 
 // Was es am Computer zu kaufen gibt.
 export const WAREN = {
-  loeten: { name: 'Löten', text: 'Kunden bringen auch Handys mit verbranntem Chip. Der Lötkolben gehört dazu.' },
+  loeten: { name: 'Löten', text: 'Kunden bringen auch Handys mit verbranntem Chip. Gebrochene Kabel kannst du flicken. Der Lötkolben gehört dazu.' },
   tablet: { name: 'Tablet', text: 'Kunden bringen dir auch Tablets.' },
   konsole: { name: 'Konsole', text: 'Kunden bringen dir auch Spielkonsolen.' },
   pc: { name: 'PC', text: 'Kunden bringen dir auch PCs.' },
+  laptop: { name: 'Laptop', text: 'Kunden bringen dir auch Laptops.' },
+  kopfhoerer: { name: 'Kopfhörer', text: 'Kunden bringen dir auch Kopfhörer.' },
+  kassettenspieler: { name: 'Kassettenspieler', text: 'Kunden bringen dir auch alte Kassettenspieler.' },
+  kamera: { name: 'Kamera', text: 'Kunden bringen dir auch Fotokameras.' },
   pinsel: { name: 'Breiter Pinsel', text: 'Putzt doppelt so schnell.' },
   lampe: { name: 'Helle Lampe', text: 'Macht den Wagen und die Matte heller.' },
   lupe: { name: 'Grosse Lupe', text: 'Vergrössert stärker und findet Fehler schneller.' },
@@ -58,14 +114,73 @@ export const WAREN = {
   schrank: { name: 'Schubladenschrank', text: 'Fünf Schubladen für Kleinkram.' }
 };
 
-// Setzt das Gerät in einen Text ein. Ein Eintrag kann auch pro Gerät verschieden sein.
+// Die Seite mit den Altgeräten. `sicher`: Teile, die nach diesem Text bestimmt kaputt sind.
+// `sonst`: Wie wahrscheinlich jedes andere Teil auch kaputt ist. Beides sieht man im Spiel nie.
+export const ALTNAMEN = { handy: 'Altes Handy', tablet: 'Altes Tablet', konsole: 'Alte Konsole', pc: 'Alter PC', laptop: 'Alter Laptop', kopfhoerer: 'Alter Kopfhörer', kassettenspieler: 'Alter Kassettenspieler', kamera: 'Alte Kamera' };
+export const INSERATE = {
+  handy: [
+    { text: 'Vom Balkon gefallen. Bis dahin lief es tadellos.', sicher: ['bildschirm'], sonst: .1 },
+    { text: 'Fiel in die Badewanne. Seither geht gar nichts mehr.', sicher: ['akku'], sonst: .55 },
+    { text: 'Der Akku hielt am Schluss keine Stunde. Sonst wie neu.', sicher: ['akku'], sonst: .08 },
+    { text: 'Lädt nur noch, wenn man am Kabel wackelt.', sicher: ['ladebuchse'], sonst: .15 },
+    { text: 'Beim Aufräumen gefunden, nicht getestet.', sicher: [], sonst: .35 }
+  ],
+  tablet: [
+    { text: 'Mein Neffe ist draufgesessen. Der Ton geht noch.', sicher: ['bildschirm'], sonst: .2 },
+    { text: 'War das Küchentablet. Etwas klebrig, geht nicht mehr an.', sicher: [], sonst: .45 },
+    { text: 'Bild und Berührung gut, bleibt aber stumm.', sicher: ['lautsprecher'], sonst: .05 },
+    { text: 'Lag zwei Jahre leer in der Schublade.', sicher: ['akku'], sonst: .12 }
+  ],
+  konsole: [
+    { text: 'Wurde zu laut und zu heiss. Jetzt haben wir eine neue.', sicher: ['luefter'], sonst: .12 },
+    { text: 'Hat meine Disc verschluckt und gibt sie nicht mehr her.', sicher: ['laufwerk'], sonst: .1 },
+    { text: 'Gewitter, Knall, dunkel.', sicher: ['netzteil'], sonst: .4 },
+    { text: 'Aus einer Wohnungsräumung, ohne Kabel, ungetestet.', sicher: [], sonst: .35 }
+  ],
+  pc: [
+    { text: 'Büro-PC, piepst nur noch. Festplatte bitte löschen.', sicher: ['arbeitsspeicher'], sonst: .12 },
+    { text: 'Beim Spielen kam Rauch, dann kein Bild mehr.', sicher: ['grafikkarte'], sonst: .25 },
+    { text: 'Beim Umzug von der Treppe gefallen.', sicher: ['speicherlaufwerk'], sonst: .3 },
+    { text: 'Stand im feuchten Keller. Abholer gesucht.', sicher: ['hauptplatine'], sonst: .45 }
+  ],
+  laptop: [
+    { text: 'Kaffee über die Tasten. Der Rest hat fast nichts abbekommen.', sicher: ['tastatur'], sonst: .15 },
+    { text: 'Läuft nur am Kabel, und auch da nicht lange.', sicher: ['akku'], sonst: .2 },
+    { text: 'War jahrelang auf Baustellen dabei. Sehr staubig, sehr laut.', sicher: ['luefter'], sonst: .25 },
+    { text: 'Firma aufgelöst, Laptop übrig. Passwort unbekannt.', sicher: [], sonst: .3 }
+  ],
+  kopfhoerer: [
+    { text: 'Der Hund mochte die Ohrpolster sehr.', sicher: ['polster'], sonst: .12 },
+    { text: 'Bin mit dem Bürostuhl über das Kabel gerollt. Mehrmals.', sicher: ['kabel'], sonst: .12 },
+    { text: 'War auf jedem Konzert dabei. Rechts kommt nichts mehr.', sicher: ['treiber'], sonst: .2 },
+    { text: 'Aus dem Fundbüro, nie abgeholt.', sicher: [], sonst: .35 }
+  ],
+  kassettenspieler: [
+    { text: 'Batterien vor zwanzig Jahren eingelegt und vergessen.', sicher: ['batteriefach'], sonst: .15 },
+    { text: 'Leiert, aber mit Gefühl.', sicher: ['riemen'], sonst: .1 },
+    { text: 'Hat zuletzt nur noch gebrummt und verbrannt gerochen.', sicher: ['motor'], sonst: .2 },
+    { text: 'Vom Flohmarkt, mit Kassette drin. Ungetestet.', sicher: [], sonst: .35 }
+  ],
+  kamera: [
+    { text: 'Am Strand in den Sand gefallen. Das Glas ist zerkratzt.', sicher: ['objektiv'], sonst: .2 },
+    { text: 'Klemmt beim Abdrücken, sonst gepflegt.', sicher: ['verschluss'], sonst: .08 },
+    { text: 'Ging mit einem Knall aus, seither blitzt sie nicht mehr.', sicher: ['blitz'], sonst: .2 },
+    { text: 'Aus dem Nachlass meines Onkels. Er war Fotograf, ich nicht.', sicher: [], sonst: .3 }
+  ]
+};
+
+// Setzt das Gerät in einen Text ein. Ein Eintrag kann auch pro Gerät verschieden sein, `sonst` gilt für alle übrigen.
 const FORMEN = {
   handy: { Wer: 'Das Handy', wen: 'das Handy', zum: 'zum Handy' },
   tablet: { Wer: 'Das Tablet', wen: 'das Tablet', zum: 'zum Tablet' },
   konsole: { Wer: 'Die Konsole', wen: 'die Konsole', zum: 'zur Konsole' },
-  pc: { Wer: 'Der PC', wen: 'den PC', zum: 'zum PC' }
+  pc: { Wer: 'Der PC', wen: 'den PC', zum: 'zum PC' },
+  laptop: { Wer: 'Der Laptop', wen: 'den Laptop', zum: 'zum Laptop' },
+  kopfhoerer: { Wer: 'Der Kopfhörer', wen: 'den Kopfhörer', zum: 'zum Kopfhörer' },
+  kassettenspieler: { Wer: 'Der Kassettenspieler', wen: 'den Kassettenspieler', zum: 'zum Kassettenspieler' },
+  kamera: { Wer: 'Die Kamera', wen: 'die Kamera', zum: 'zur Kamera' }
 };
-export const setzeText = (eintrag, geraet) => (typeof eintrag === 'string' ? eintrag : eintrag[geraet]).replace(/\{(\w+)\}/g, (_, f) => FORMEN[geraet][f]);
+export const setzeText = (eintrag, geraet) => (typeof eintrag === 'string' ? eintrag : eintrag[geraet] || eintrag.sonst).replace(/\{(\w+)\}/g, (_, f) => FORMEN[geraet][f]);
 
 // Was als Nächstes möglich ist, siehe naechsterHinweis in reparatur.js.
 export const HINWEIS = {
@@ -73,32 +188,51 @@ export const HINWEIS = {
     handy: 'Schalte das Handy ein und schau es mit der Lupe an. Öffnen kannst du es mit dem Schraubenzieher.',
     tablet: 'Schalte das Tablet ein und schau es mit der Lupe an. Öffnen kannst du es mit dem Plektrum.',
     konsole: 'Schalte die Konsole ein und achte darauf, was passiert. Öffnen kannst du sie mit dem Schraubenzieher.',
-    pc: 'Schalte den PC ein und achte darauf, was passiert. Öffnen kannst du ihn mit dem Schraubenzieher.'
+    pc: 'Schalte den PC ein und achte darauf, was passiert. Öffnen kannst du ihn mit dem Schraubenzieher.',
+    laptop: 'Schalte den Laptop ein und achte darauf, was passiert. Die Tastatur löst du mit dem Plektrum.',
+    kopfhoerer: 'Hör dir den Kopfhörer an und schau ihn mit der Lupe an. Die Polster ziehst du von Hand ab.',
+    kassettenspieler: 'Schalte den Kassettenspieler ein und achte darauf, was passiert. Die Klappe ziehst du von Hand auf.',
+    kamera: 'Schalte die Kamera ein und schau sie mit der Lupe an. Das Objektiv ziehst du von Hand ab.'
   },
   schrauben: 'Halte den Schraubenzieher auf die Schrauben unten am Handy.',
   deckelSchrauben: 'Halte den Schraubenzieher auf die beiden Schrauben des Deckels.',
   deckel: 'Zieh den Deckel weg.',
-  rand: 'Fahre mit dem Plektrum rundherum der Kante entlang.',
+  rand: { laptop: 'Fahre mit dem Plektrum rund um die Tastatur.', sonst: 'Fahre mit dem Plektrum rundherum der Kante entlang.' },
+  tastatur: 'Zieh die Tastatur weg.',
+  polster: 'Zieh die Ohrpolster ab.',
+  klappe: 'Zieh die Klappe weg.',
+  kassette: 'Nimm die Kassette heraus.',
+  objektiv: 'Zieh das Objektiv ab.',
   bildschirm: 'Setze den Saugnapf auf den Bildschirm und zieh nach oben.',
   platteSchrauben: {
     handy: 'Den Akku kannst du jetzt messen. Für alles andere löse die beiden Schrauben der Metallplatte.',
-    tablet: 'Akku und Lautsprecher kannst du jetzt prüfen. Für alles andere löse die beiden Schrauben der Metallplatte.'
+    tablet: 'Akku und Lautsprecher kannst du jetzt prüfen. Für alles andere löse die beiden Schrauben der Metallplatte.',
+    kopfhoerer: 'Rechts siehst du den Lautsprecher. Links löse die beiden Schrauben der Abdeckung.'
   },
-  platte: 'Zieh die Metallplatte weg.',
+  platte: { kopfhoerer: 'Zieh die Abdeckung weg.', sonst: 'Zieh die Metallplatte weg.' },
   stecker: 'Zieh den Stecker des Akkus ab.',
   suchen: {
-    handy: 'Such den Fehler mit Lupe und Messgerät. Was defekt ist, baust du aus.',
-    tablet: 'Such den Fehler mit Lupe und Messgerät. Was defekt ist, baust du aus.',
     konsole: 'Such den Fehler mit Lupe und Messgerät. Unter Lüfter und Kühler sitzt der Prozessor.',
-    pc: 'Such den Fehler mit der Lupe. Was defekt ist, baust du aus.'
+    pc: 'Such den Fehler mit der Lupe. Was defekt ist, baust du aus.',
+    kopfhoerer: 'Such den Fehler mit der Lupe. Was defekt ist, baust du aus.',
+    sonst: 'Such den Fehler mit Lupe und Messgerät. Was defekt ist, baust du aus.'
   },
   ausloeten: 'Halte den Lötkolben auf den Chip gedrückt, bis der Ring voll ist.',
+  fund: 'Da liegt etwas, das nicht hineingehört. Zieh es heraus.',
+  klebeband: 'Zieh das Klebeband ab und schau, was darunter ist.',
+  schraube: 'Eine Schraube ist viel zu lang. Halte den Schraubenzieher darauf.',
+  kabelLoeten: 'Halte den Lötkolben dort auf das Kabel, wo es aus der Muschel kommt, bis der Ring voll ist.',
+  lot: 'Da sitzt ein Klumpen Lötzinn. Halte den Lötkolben darauf.',
+  nass: 'Auf einigen Teilen ist weisser Belag. Putze ihn mit dem Pinsel weg.',
   wegwerfen: 'Nimm das defekte Teil und zieh es nach unten in den Eimer. Ist es noch gut, tippe es an, dann sitzt es wieder.',
-  ersatz: 'Hol das neue Teil links aus dem Regal.',
+  ersatz: 'Hol das neue Teil links aus dem Lager. Ist keines mehr da, bestell es rechts am Computer.',
+  altSuchen: 'Prüf die Teile mit Lupe und Messgerät und bau sie aus.',
+  altSortieren: 'Gute Teile ziehst du nach unten ins Lager, kaputte in den Eimer.',
+  altLeer: 'Hier ist nichts Brauchbares mehr. Entsorge den Rest.',
   einsetzen: 'Tippe auf das neue Teil, um es einzusetzen.',
   anloeten: 'Halte den Lötkolben auf den Chip gedrückt, bis er fest sitzt.',
   zusammenbauen: 'Tippe die Teile der Reihe nach an, um {wen} zusammenzubauen.',
-  einschalten: 'Alles sitzt. Schalte {wen} ein.'
+  einschalten: { kopfhoerer: 'Alles sitzt. Hör dir den Kopfhörer an.', sonst: 'Alles sitzt. Schalte {wen} ein.' }
 };
 
 // Die Einführung beim ersten Kunden, siehe einfuehrung.js.
@@ -121,21 +255,22 @@ export const LERNEN = {
   stecker: 'Zieh den Stecker des Akkus ab.',
   akku: 'Zieh den Akku heraus.',
   wegwerfen: 'Nimm den alten Akku und zieh ihn nach unten in den Eimer.',
-  regal: 'Neue Teile liegen links im Regal. Tippe unten auf «Ersatzteile».',
+  regal: 'Neue Teile liegen links in deinem Lager. Tippe unten auf «Lager».',
   kiste: 'Tippe auf die Kiste mit den Akkus.',
   einsetzen: 'Tippe auf den neuen Akku, dann sitzt er.',
   zusammenbauen: 'Tippe die Teile an, um das Handy wieder zusammenzubauen. Die Schrauben drehen sich von selbst ein.',
   einschalten: 'Alles sitzt. Schalte das Handy ein.',
   zurueck: 'Gib es jetzt zurück.',
-  schluss: 'Mit dem Lohn kaufst du rechts am Computer ein. Mit einem Zertifikat bringen dir die Kunden auch Tablets, Konsolen und PCs.'
+  schluss: 'Fehlt ein Teil im Lager, bestellst du es rechts am Computer. Günstiger sind alte Geräte zum Ausschlachten. Ab jetzt hilft dir der Knopf «Tipp», wenn du nicht weiterweisst. Mit einem Zertifikat bringen dir die Kunden auch andere Geräte.'
 };
 
 // Der Einkaufszettel, siehe teileliste in reparatur.js.
-export const STAND = { ausgebaut: 'ausgebaut', kaufen: 'kaufen', einbauen: 'einbauen', ersetzt: 'ersetzt' };
+export const STAND = { ausgebaut: 'ausgebaut', kaufen: 'bestellen', imLager: 'im Lager', einbauen: 'einbauen', ersetzt: 'ersetzt' };
 
 // Was die Lupe zeigt.
 export const BEFUND = {
   bildschirm: { gut: 'Das Glas ist heil.', neu: 'Der neue Bildschirm sitzt gut.', riss: 'Das Glas ist gesprungen.', flackern: 'Am Rand des Bildschirms ist ein feiner Bruch.', defekt: 'Unten in der Ecke hat das Glas einen feinen Sprung.' },
+  stecker: { gut: 'Der Stecker sitzt gerade.', schief: 'Der Stecker sitzt schief. Zieh ihn ab und steck ihn neu ein.' },
   akku: { gut: 'Dem Akku sieht man nichts an. Das Messgerät weiss mehr.', neu: 'Der neue Akku.', defekt: 'Der Akku ist leicht gewölbt. Miss ihn nach.' },
   ladebuchse: { gut: 'Die Ladebuchse ist sauber.', neu: 'Die neue Ladebuchse glänzt.', staub: 'Die Ladebuchse ist voller Staub. Ein Pinsel hilft.', rost: 'Die Ladebuchse ist verrostet.' },
   chip: { gut: 'Der Chip sieht gut aus.', neu: 'Der neue Chip.', defekt: 'Der Chip ist verbrannt.' },
@@ -148,30 +283,59 @@ export const BEFUND = {
   arbeitsspeicher: { gut: 'Die Kontakte des Arbeitsspeichers glänzen.', neu: 'Der neue Arbeitsspeicher.', defekt: 'Die Kontakte des Arbeitsspeichers sind verrostet.' },
   grafikkarte: { gut: 'Die Grafikkarte sieht gut aus.', neu: 'Die neue Grafikkarte.', defekt: 'Die Grafikkarte ist verschmort, ein Lüfter ist gebrochen.' },
   speicherlaufwerk: { gut: 'Die Festplatte sieht gut aus.', neu: 'Die neue Festplatte.', defekt: 'Die Festplatte ist eingedrückt.' },
-  hauptplatine: { gut: 'Die Hauptplatine sieht gut aus.', neu: 'Die neue Hauptplatine.', defekt: 'Auf der Hauptplatine sind mehrere Kondensatoren aufgequollen.' }
+  hauptplatine: { gut: 'Die Hauptplatine sieht gut aus.', neu: 'Die neue Hauptplatine.', defekt: 'Auf der Hauptplatine sind mehrere Kondensatoren aufgequollen.' },
+  tastatur: { gut: 'Alle Tasten sind da und federn.', neu: 'Die neue Tastatur.', defekt: 'Unter den Tasten klebt etwas Braunes, und ein paar Tasten fehlen.' },
+  polster: { gut: 'Das Ohrpolster ist weich und ganz.', neu: 'Das neue Ohrpolster.', defekt: 'Das Ohrpolster ist rissig, der Schaumstoff schaut heraus.' },
+  polsterlinks: { gut: 'Dieses Ohrpolster ist noch gut.' },
+  treiber: { gut: 'Die Membran ist heil.', neu: 'Der neue Lautsprecher.', defekt: 'Die Membran ist gerissen und eingedrückt.' },
+  kabel: { gut: 'Das Kabel ist rundum heil.', neu: 'Das neue Kabel.', geloetet: 'Die Lötstelle glänzt, das Kabel hält wieder.', defekt: 'Am Ausgang ist das Kabel gebrochen, man sieht das Kupfer.' },
+  verstaerker: { gut: 'Die kleine Platine sieht gut aus.', neu: 'Die neue Platine.', defekt: 'Auf der kleinen Platine ist ein Bauteil verschmort.' },
+  riemen: { gut: 'Der Riemen ist straff.', neu: 'Der neue Riemen.', defekt: 'Der Riemen ist ausgeleiert und hängt lose.' },
+  motor: { gut: 'Der Motor sieht gut aus.', neu: 'Der neue Motor.', defekt: 'Am Motor klebt Russ. Er lässt sich nicht mehr drehen.' },
+  tonkopf: { gut: 'Der Tonkopf glänzt.', neu: 'Der neue Tonkopf.', staub: 'Auf dem Tonkopf klebt brauner Abrieb vom Band. Ein Pinsel hilft.', defekt: 'Das Band hat eine tiefe Rille in den Tonkopf geschliffen.' },
+  batteriefach: { gut: 'Dem Batteriefach sieht man nichts an. Das Messgerät weiss mehr.', neu: 'Das neue Batteriefach.', defekt: 'Im Batteriefach ist etwas ausgelaufen. Miss es nach.' },
+  objektiv: { gut: 'Das Glas des Objektivs ist klar.', neu: 'Das neue Objektiv.', staub: 'Auf dem Glas liegt feiner Staub. Ein Pinsel hilft.', defekt: 'Das Glas des Objektivs ist zerkratzt.' },
+  verschluss: { gut: 'Die Lamellen des Verschlusses liegen sauber übereinander.', neu: 'Der neue Verschluss.', defekt: 'Zwei Lamellen des Verschlusses sind verbogen.' },
+  blitz: { gut: 'Der Blitz sieht gut aus.', neu: 'Der neue Blitz.', defekt: 'Der Blitz ist durchgebrannt, das Glas ist schwarz.' }
 };
 
 const AKKU_TOT = 'Das Messgerät zeigt 0,0 Volt. Der Akku ist tot.', AKKU_GUT = 'Das Messgerät zeigt 3,9 Volt. Der Akku ist in Ordnung.', AKKU_ZU = 'An den Akku kommst du erst, wenn der Bildschirm weg ist.';
 export const MELDUNG = {
-  volt0: { handy: AKKU_TOT, tablet: AKKU_TOT, konsole: 'Das Messgerät zeigt 0,0 Volt. Das Netzteil ist tot.' },
+  volt0: { konsole: 'Das Messgerät zeigt 0,0 Volt. Das Netzteil ist tot.', kassettenspieler: 'Das Messgerät zeigt 0,0 Volt. Vom Batteriefach kommt nichts.', sonst: AKKU_TOT },
   voltSchwach: 'Das Messgerät zeigt 3,4 Volt. Der Akku ist gesund, wurde aber lange nicht geladen.',
-  voltGut: { handy: AKKU_GUT, tablet: AKKU_GUT, konsole: 'Das Messgerät zeigt 12,0 Volt. Das Netzteil ist in Ordnung.' },
+  voltGut: { konsole: 'Das Messgerät zeigt 12,0 Volt. Das Netzteil ist in Ordnung.', kassettenspieler: 'Das Messgerät zeigt 3,0 Volt. Das Batteriefach ist in Ordnung.', sonst: AKKU_GUT },
   messen1: 'Eine Messspitze sitzt. Setze die zweite auf den anderen Punkt.',
-  messenZu: { handy: AKKU_ZU, tablet: AKKU_ZU, konsole: 'Ans Netzteil kommst du erst, wenn der Deckel weg ist.', pc: 'Am PC gibt es nichts zu messen. Nimm die Lupe.' },
-  dunkel: '{Wer} bleibt dunkel.',
+  messenZu: { handy: AKKU_ZU, tablet: AKKU_ZU, konsole: 'Ans Netzteil kommst du erst, wenn der Deckel weg ist.', pc: 'Am PC gibt es nichts zu messen. Nimm die Lupe.',
+    laptop: 'An den Akku kommst du erst, wenn die Tastatur weg ist.', kopfhoerer: 'Am Kopfhörer gibt es nichts zu messen. Nimm die Lupe.', kassettenspieler: 'Ans Batteriefach kommst du erst, wenn der Deckel weg ist.', kamera: 'An den Akku kommst du erst, wenn der Deckel weg ist.' },
+  dunkel: { kopfhoerer: 'Im Kopfhörer bleibt es ganz still.', sonst: '{Wer} bleibt dunkel.' },
+  tasten: 'Der Laptop läuft, aber einige Tasten schreiben nichts.',
+  einseitig: 'Der Testton kommt nur auf einer Seite.',
+  rauscht: 'Es rauscht laut, der Testton geht darin fast unter.',
+  dumpf: { kopfhoerer: 'Der Testton klingt dünn, das Polster dichtet nicht ab.', kassettenspieler: 'Das Band läuft, aber alles klingt dumpf.' },
+  steht: 'Das Lämpchen leuchtet, aber die Spulen drehen sich nicht.',
+  leiert: 'Das Band läuft, aber die Musik leiert.',
+  unscharf: 'Die Kamera läuft, aber das Testbild ist ganz trüb.',
+  klemmt: 'Die Kamera läuft, doch beim Auslösen klemmt es.',
+  blitzlos: 'Die Kamera macht ein Bild, aber es blitzt nicht.',
   riss: 'Das Handy läuft, aber durch die Sprünge erkennt man kaum etwas.',
   flackern: 'Das Bild flackert.',
   stumm: 'Das Tablet läuft, aber der Testton bleibt stumm.',
   taub: 'Das Tablet läuft, reagiert aber nicht auf den Finger.',
-  heiss: 'Die Konsole läuft kurz, wird heiss und schaltet sich aus.',
+  heiss: '{Wer} läuft kurz, wird heiss und schaltet sich aus.',
   knackt: 'Die Konsole läuft. Sobald eine Disc drin ist, knackt es.',
   piepst: 'Der PC piepst dreimal und geht wieder aus.',
   schwarz: 'Der PC läuft, aber es kommt kein Bild.',
   daten: 'Der PC startet und meldet, dass ein Laufwerk fehlt.',
-  gut: '{Wer} läuft wieder.',
+  gut: { kopfhoerer: 'Der Testton klingt auf beiden Seiten klar.', sonst: '{Wer} läuft wieder.' },
   sauberLadebuchse: 'Die Ladebuchse ist sauber.',
   sauberLuefter: 'Der Lüfter ist sauber und dreht wieder.',
+  sauberTonkopf: 'Der Tonkopf ist wieder blank.',
+  sauberObjektiv: 'Das Glas ist wieder klar.',
   sauberWaermeleitpaste: 'Die alte Paste ist weg, die neue ist aufgetragen.',
+  sauberNass: 'Der Belag ist weg. Schau dir das Teil jetzt mit der Lupe an.',
+  messenNass: 'Die Messspitzen finden durch den Belag keinen Kontakt. Putze ihn zuerst weg.',
+  muenzeRaus: 'Eine alte Münze hat alles verklemmt. Jetzt dreht es wieder frei.',
+  steckerGerade: 'Der Stecker sass schief. Tippe ihn an, dann sitzt er richtig.',
   weiterPutzen: 'Streiche noch etwas länger hin und her.',
   nichtsZuPutzen: 'Hier gibt es nichts zu putzen.',
   nochDrin: 'Baue zuerst das alte Teil aus.',
@@ -179,15 +343,27 @@ export const MELDUNG = {
   neuBehalten: 'Dieses Teil ist neu, das wirfst du nicht weg.',
   nochNicht: 'Das geht noch nicht. Zuerst muss hinein, was darunter liegt.',
   zuKurz: 'Zu kurz. Halte gedrückt, bis der Ring voll ist.',
+  altImLager: 'Das Teil ist gut. Es liegt jetzt in deinem Lager.',
+  altKaputt: 'Das Teil ist kaputt. Es gehört in den Eimer.',
+  altVoll: 'Davon hast du schon neun Stück, mehr passen nicht ins Lager.',
+  altesGeraet: 'Auf der Matte liegt ein altes Gerät. Dort baust du nur Teile aus.',
+  weggeworfenDa: 'Ein neues Teil liegt links im Lager.',
+  weggeworfenLeer: 'Davon ist keines mehr im Lager. Bestell es rechts am Computer.',
+  leer: 'Davon hast du keines mehr. Bestell es am Computer.',
   schonNeu: 'Dieses Teil hast du schon ersetzt.',
   passt: 'Passt {zum} auf der Matte.',
   seitlich: 'Zieh das Teil zur Seite heraus.',
-  naeher: 'Das Werkzeug stimmt. Setze es auf einen der hellen Kreise.',
+  naeher: 'Das Werkzeug stimmt. Setze es genau auf die richtige Stelle.',
   davor: 'Hier liegt noch etwas darüber. Baue das zuerst aus.',
   hierNicht: 'Hier hilft dieses Werkzeug nicht.',
+  kabelGeloetet: 'Der Bruch ist verlötet.',
+  nichtsZuLoeten: 'Hier gibt es nichts zu löten.',
+  loetstelle: 'Löten kannst du das Kabel nur dort, wo es aus der Muschel kommt.',
   ohneLoeten: 'Für den Chip brauchst du das Zertifikat Löten vom Computer. Bis dahin ist der Chip nie das Problem.',
   imVorrat: 'Liegt schon bereit und passt {zum} auf der Matte.'
 };
+// Wenn ich ein Kundengerät beiseitelege
+export const SPAETER = 'Gut, dann hole ich es später ab.';
 export const DANKE = {
   buero: ['Sie retten meinen Tag. Vielen Dank.', 'Hervorragend. Ich werde Sie im Büro weiterempfehlen.'],
   studentin: ['Du bist super! Bis bald!', 'Juhu, das ging ja schnell!'],

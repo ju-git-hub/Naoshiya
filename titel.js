@@ -4,7 +4,7 @@ import { yen } from './laden.js';
 // Zeigt das Titelbild und wartet auf die Wahl. Gibt 'weiter' oder 'neu' zurück.
 export function zeigeTitel(spiel, stand) {
   const titel = spiel.querySelector('#titel'), text = titel.querySelector('.stand'), ja = titel.querySelector('.ja'), nein = titel.querySelector('.nein');
-  const dahinter = [...spiel.children].filter(e => e !== titel && e.id !== 'ton' && e.id !== 'drehen');
+  const dahinter = [...spiel.children].filter(e => e !== titel && e.id !== 'ton');
   dahinter.forEach(e => { e.inert = true; }); titel.hidden = false;
   return new Promise(fertig => {
     async function los(wahl) {

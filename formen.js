@@ -19,6 +19,7 @@ export function rund(b, h, r) {
   return s;
 }
 export const vieleck = punkte => new THREE.Shape(punkte.map(([x, y]) => new THREE.Vector2(x, y)));
+export const kreis = r => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, Math.PI * 2); return s; };
 // Liegende Platte aus einem Umriss, Unterseite auf y = 0.
 export function koerper(umriss, dicke, fase = .05) {
   const g = new THREE.ExtrudeGeometry(umriss, { depth: dicke - 2 * fase, bevelEnabled: fase > 0, bevelThickness: fase, bevelSize: fase, bevelOffset: -fase, bevelSegments: 2, curveSegments: 10 });
@@ -44,6 +45,8 @@ export function kiste(b, h, t, c, x = 0, y = 0, z = 0, umriss = .035) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(b, h, t), farbe(c)); m.position.set(x, y + h / 2, z);
   return umriss ? mitUmriss(m, umriss) : m;
 }
+// Runde Scheibe, Unterseite auf y
+export function scheibe(r, h, c, x = 0, y = 0, z = 0, umriss = .035) { const m = mitUmriss(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 36), farbe(c)), umriss); m.position.set(x, y + h / 2, z); return m; }
 export function malflaeche(b, h, malen) {
   const c = document.createElement('canvas'); c.width = b; c.height = h; const g = c.getContext('2d'); malen(g, b, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;

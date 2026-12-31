@@ -54,6 +54,8 @@ const GERAEUSCHE = {
   knackt: (c, z) => { rauschen(c, z, { hz: 900, dauer: .8, laut: .05, ein: .2 }); [.3, .5, .62, .85].forEach(ab => klick(c, z, 2100, .16, ab)); },
   piepst: (c, z) => [.1, .45, .8].forEach(ab => klang(c, z, { hz: 990, art: 'square', dauer: .2, laut: .035, ab })),
   brummt: (c, z) => { klick(c, z, 1100, .1); rauschen(c, z, { hz: 380, bis: 640, dauer: 1.2, laut: .07, ein: .4 }); },
+  rauscht: (c, z) => { rauschen(c, z, { hz: 3200, guete: .5, dauer: 1.3, laut: .08, ein: .1 }); klang(c, z, { hz: 523, dauer: .9, laut: .02, ab: .2, ein: .1 }); },
+  leiert: (c, z) => [523, 659, 587, 440].forEach((hz, i) => klang(c, z, { hz, bis: hz * (i % 2 ? 1.12 : .86), art: 'triangle', dauer: .5, laut: .08, ab: i * .3, ein: .05 })),
   muenzen: (c, z) => [0, .07, .16, .22].forEach(ab => metall(c, z, etwas(3100, .3), .045, ab)),
   becher: (c, z) => { for (let i = 0; i < 9; i++) klick(c, z, etwas(1500, .5), .1, i * .075 + Math.random() * .02); },
   stempel: (c, z) => { klang(c, z, { hz: 130, bis: 70, art: 'triangle', dauer: .16, laut: .35 }); rauschen(c, z, { hz: 500, art: 'lowpass', dauer: .1, laut: .2 }); [523, 784].forEach((hz, i) => klang(c, z, { hz, art: 'triangle', dauer: .4, laut: .07, ab: .22 + i * .1 })); },

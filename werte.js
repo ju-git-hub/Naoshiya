@@ -7,7 +7,8 @@ export const ZEITEN = {
   kommen: 1900,
   gehen: 1700,
   dankeZeigen: 3200,
-  stimmungWechsel: 1600
+  stimmungWechsel: 1600,
+  tipp: 7000
 };
 
 // Nach so vielen Kunden wechselt die Stimmung.
@@ -44,21 +45,34 @@ export const GERAETE_AM_ANFANG = ['handy'];
 
 // Geld in Yen.
 export const STARTGELD = 2000;
-export const LOHN = { handy: 3000, tablet: 3800, konsole: 4200, pc: 5000 };
+export const LOHN = { handy: 3000, tablet: 3800, konsole: 4200, pc: 5000, laptop: 5600, kopfhoerer: 3400, kassettenspieler: 4000, kamera: 4600 };
 export const TRINKGELD = 600; // nur ohne falsches Ersatzteil
+export const ZUSCHLAG = { zweit: 1000, nass: 800, pfusch: 500 }; // für knifflige Aufträge
+export const FINDERLOHN = 500; // wenn ich eine Fundsache zurückgebe
+// Ab so vielen bedienten Kunden kommen knifflige Aufträge, und so häufig.
+export const SONDER_AB = 3;
+export const SONDER_CHANCE = .4;
 export const PREISE = {
   handy: { bildschirm: 1200, akku: 600, ladebuchse: 400, chip: 500 },
   tablet: { bildschirm: 1600, akku: 900, flachkabel: 300, lautsprecher: 400 },
   konsole: { luefter: 600, laufwerk: 1400, netzteil: 1200 },
-  pc: { arbeitsspeicher: 900, grafikkarte: 2200, speicherlaufwerk: 1300, hauptplatine: 2000 }
+  pc: { arbeitsspeicher: 900, grafikkarte: 2200, speicherlaufwerk: 1300, hauptplatine: 2000 },
+  laptop: { tastatur: 1400, akku: 1300, luefter: 700, arbeitsspeicher: 900 },
+  kopfhoerer: { polster: 500, treiber: 800, kabel: 400, verstaerker: 600 },
+  kassettenspieler: { riemen: 200, motor: 900, tonkopf: 700, batteriefach: 500 },
+  kamera: { objektiv: 1900, verschluss: 1200, akku: 600, blitz: 900 }
 };
 
 // Der Laden am Computer. `geraet`: Danach bringen Kunden auch dieses Gerät. `braucht`: Das muss man schon haben.
 export const ZERTIFIKATE = [
   { id: 'loeten', preis: 4000 },
+  { id: 'kopfhoerer', preis: 6000, geraet: 'kopfhoerer' },
   { id: 'tablet', preis: 8000, geraet: 'tablet' },
+  { id: 'kassettenspieler', preis: 9000, geraet: 'kassettenspieler' },
   { id: 'konsole', preis: 11000, geraet: 'konsole' },
-  { id: 'pc', preis: 14000, geraet: 'pc' }
+  { id: 'kamera', preis: 12000, geraet: 'kamera' },
+  { id: 'pc', preis: 14000, geraet: 'pc' },
+  { id: 'laptop', preis: 16000, geraet: 'laptop' }
 ];
 export const WERKZEUGE = [
   { id: 'pinsel', preis: 2500 },
@@ -77,8 +91,12 @@ export const DEKO = [
   { id: 'radio', preis: 5000 },
   { id: 'schrank', preis: 6000 }
 ];
-export const VORRAT_RABATT = .2; // so viel günstiger ist ein Teil auf Vorrat
+// Das Lager links im Wagen. Einzelteile kosten den vollen Preis, Altgeräte sind günstiger, aber ein Risiko.
+export const VORRAT_AM_ANFANG = { 'handy-bildschirm': 1, 'handy-akku': 1, 'handy-ladebuchse': 1 };
 export const VORRAT_MAX = 9;
+export const ABLAGE_PLAETZE = 3;
+export const INSERATE_ANZAHL = 4;
+export const ALTPREIS = .5; // Anteil vom Wert der Teile, die laut Inserat noch gut sein könnten
 export const SCHNELLER = .5; // mit besserem Werkzeug dauert ein Handgriff nur noch so lange
 
 // Würfeln am Computer. Bei 1,9 kommen von 100 gesetzten Yen im Schnitt 95 zurück.
@@ -108,5 +126,19 @@ export const ANZEICHEN = [
   { id: 'konsole-tot', geraet: 'konsole', ursachen: ['netzteil'] },
   { id: 'pc-start', geraet: 'pc', ursachen: ['arbeitsspeicher', 'hauptplatine'] },
   { id: 'pc-bild', geraet: 'pc', ursachen: ['grafikkarte', 'arbeitsspeicher'] },
-  { id: 'pc-daten', geraet: 'pc', ursachen: ['speicherlaufwerk'] }
+  { id: 'pc-daten', geraet: 'pc', ursachen: ['speicherlaufwerk'] },
+  { id: 'laptop-tot', geraet: 'laptop', ursachen: ['akku', 'arbeitsspeicher'] },
+  { id: 'laptop-heiss', geraet: 'laptop', ursachen: ['luefter'] },
+  { id: 'laptop-tasten', geraet: 'laptop', ursachen: ['tastatur'] },
+  { id: 'kopfhoerer-einseitig', geraet: 'kopfhoerer', ursachen: ['treiber', 'kabel'] },
+  { id: 'kopfhoerer-rauscht', geraet: 'kopfhoerer', ursachen: ['verstaerker'] },
+  { id: 'kopfhoerer-dumpf', geraet: 'kopfhoerer', ursachen: ['polster'] },
+  { id: 'kassette-tot', geraet: 'kassettenspieler', ursachen: ['batteriefach'] },
+  { id: 'kassette-steht', geraet: 'kassettenspieler', ursachen: ['motor', 'riemen'] },
+  { id: 'kassette-leiert', geraet: 'kassettenspieler', ursachen: ['riemen'] },
+  { id: 'kassette-dumpf', geraet: 'kassettenspieler', ursachen: ['tonkopf'] },
+  { id: 'kamera-tot', geraet: 'kamera', ursachen: ['akku', 'blitz'] },
+  { id: 'kamera-dunkel', geraet: 'kamera', ursachen: ['blitz'] },
+  { id: 'kamera-unscharf', geraet: 'kamera', ursachen: ['objektiv'] },
+  { id: 'kamera-klemmt', geraet: 'kamera', ursachen: ['verschluss'] }
 ];

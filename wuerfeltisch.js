@@ -7,9 +7,6 @@ const ZAHL = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs'];
 const O = [16, 32, 48], PUNKTE = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 // Auf japanischen Würfeln ist die Eins gross und rot.
 const wuerfel = n => `<svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="12" fill="#F6EEDC" stroke="#1B1206" stroke-width="3"/>${PUNKTE[n].map(i => `<circle cx="${O[i % 3]}" cy="${O[Math.floor(i / 3)]}" r="${n === 1 ? 10 : 5.5}" fill="${n === 1 ? '#B4401F' : '#1B1206'}"/>`).join('')}</svg>`;
-const BECHER = `<svg class="becher" viewBox="0 0 188 150" aria-hidden="true"><path d="M44 8h100q8 0 10 8l26 122q1 8-8 8H16q-9 0-8-8L34 16q2-8 10-8z" fill="#C08A4E" stroke="#1B1206" stroke-width="4" stroke-linejoin="round"/>
-  <g fill="none" stroke="#7A4F2A" stroke-width="3"><path d="M29 40h130M23 68h142M17 96h154"/><path d="M62 10L42 122M94 10v112M126 10l20 112" stroke-dasharray="14 12"/></g>
-  <path d="M11 124h166l3 14q1 8-8 8H16q-9 0-8-8z" fill="#2E4A86" stroke="#1B1206" stroke-width="4" stroke-linejoin="round"/><path d="M50 14L26 118" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" opacity=".35"/></svg>`;
 
 export function erstelleWuerfeltisch({ zustand, setze, klinge }) {
   let einsatz = 500, augen = wirf(), offen = false, wirft = false, meldung = ['Gerade oder ungerade?', 'Tippe auf die Summe der beiden Würfel.'], zeichne = () => {};
@@ -32,7 +29,7 @@ export function erstelleWuerfeltisch({ zustand, setze, klinge }) {
   // Gibt die Seite zurück. Was gerade läuft, geht weiter, auch wenn man kurz wegschaut.
   return () => {
     const li = document.createElement('li'); li.className = 'wurf';
-    li.innerHTML = `<div class="tisch"><div class="augen" aria-hidden="true"></div>${BECHER}</div>
+    li.innerHTML = `<div class="tisch"><div class="augen" aria-hidden="true"></div><img class="becher" src="wuerfelbecher.webp" alt="" draggable="false"></div>
       <div class="tipp"><p class="meldung" aria-live="polite"><strong></strong><span></span></p>
       <div class="einsatz" role="group" aria-label="Einsatz">${EINSAETZE.map(e => `<button type="button" data-einsatz="${e}">${yen(e)}</button>`).join('')}</div>
       <div class="wahl2"><button type="button" data-tipp="gerade">Gerade</button><button type="button" data-tipp="ungerade">Ungerade</button></div>

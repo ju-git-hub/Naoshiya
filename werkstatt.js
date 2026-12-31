@@ -1,8 +1,7 @@
 // Eine Reparatur auf der Matte: verbindet Regeln, 3D-Ansicht, Handgriffe, Werkzeugleiste und Regal.
-import { PREISE, SCHNELLER } from './werte.js';
-import { HINWEIS, BEFUND, MELDUNG, STAND, TEILNAMEN, WERKZEUGNAMEN, setzeText } from './texte.js';
-import { plan, loesbar, loese, setzeEin, loeteAn, tausche, hindernis, wirfWeg, imMuell, teileliste, reinige, istGanz, messwert, befund, einschalten, naechsterHinweis, hatFrisches, merkeFehlversuch } from './reparatur.js';
-import { yen } from './laden.js';
+import { SCHNELLER, VORRAT_MAX, ZEITEN } from './werte.js';
+import { HINWEIS, BEFUND, BEFUND_ALLE, FUND, PFUSCHTEXT, MELDUNG, STAND, TEILNAMEN, WERKZEUGNAMEN, GERAETENAMEN, setzeText } from './texte.js';
+import { plan, loesbar, loese, setzeEin, loeteAn, tausche, hindernis, wirfWeg, lagert, insLager, imMuell, teileliste, reinige, istGanz, messwert, befund, einschalten, naechsterHinweis, hatFrisches, merkeFehlversuch, nimmBeigabe, beigabeWerkzeug, steckerSchief, putzziele, loetbar, loeteKabel } from './reparatur.js';
 import { erstelleWerkbank } from './werkbank.js';
 import { erstelleHandgriffe } from './handgriffe.js';
 import { lernschritt } from './einfuehrung.js';
@@ -16,14 +15,18 @@ const KISTEN = {
   handy: { bildschirm: [50.3, 17.6, 9.3, 11.4], akku: [50.2, 37.4, 9.4, 12.6], ladebuchse: [39.4, 57, 10.6, 12.2], chip: [50.6, 80.4, 9.9, 10] },
   tablet: { bildschirm: [28.6, 35.7, 10.5, 14.3], akku: [67.2, 35.7, 7.6, 14.3], flachkabel: [25.5, 77.4, 9.2, 12.7], lautsprecher: [67.4, 13.1, 15, 15.5] },
   konsole: { luefter: [17.4, 55.6, 11.2, 13.5], laufwerk: [71.6, 55.6, 11, 13.5], netzteil: [34.1, 17, 7.9, 11.8] },
-  pc: { arbeitsspeicher: [50.4, 55.6, 5, 13.5], grafikkarte: [42.2, 17, 7.1, 11.8], speicherlaufwerk: [65.8, 55.6, 6, 13.5], hauptplatine: [71.9, 77.4, 10.7, 12.7] }
+  pc: { arbeitsspeicher: [50.4, 55.6, 5, 13.5], grafikkarte: [42.2, 17, 7.1, 11.8], speicherlaufwerk: [65.8, 55.6, 6, 13.5], hauptplatine: [71.9, 77.4, 10.7, 12.7] },
+  laptop: { tastatur: [17.4, 35.7, 10.8, 14.3], akku: [39.3, 37, 10.2, 13], luefter: [28.8, 57, 6, 12.2], arbeitsspeicher: [35, 55.6, 4.2, 13.6] },
+  kopfhoerer: { polster: [17.4, 13.1, 7.3, 7.6], treiber: [25.3, 13.1, 7.5, 7.6], kabel: [17.2, 79.3, 8.1, 10.8], verstaerker: [60.7, 81.5, 5.5, 8.5] },
+  kassettenspieler: { riemen: [17.4, 21.4, 7.3, 7.6], motor: [25.3, 21.4, 7.5, 7.6], tonkopf: [60.3, 18.8, 5.7, 10], batteriefach: [59.8, 37.5, 7.2, 12.4] },
+  kamera: { objektiv: [75.7, 39, 6.9, 11], verschluss: [55.6, 55.6, 5.2, 13.5], akku: [42, 79.3, 7.8, 10.8], blitz: [61, 56, 4.6, 13.1] }
 };
 
-export function erstelleWerkstatt(spiel, { raum, nimmTeil, hat, vorrat, ton, lernt, beendeLernen }) {
+export function erstelleWerkstatt(spiel, { raum, nimmTeil, lagereEin, hat, geraete, vorrat, bestelle, beiseite, ton, lernt, beendeLernen }) {
   const $ = s => spiel.querySelector(s);
-  const tisch = $('#werkbank'), papier = $('#arbeit'), hinweis = papier.querySelector('.hinweis'), knopf = papier.querySelector('.antwort'), einkauf = $('#einkauf'), eimer = $('#eimer');
+  const tisch = $('#werkbank'), papier = $('#arbeit'), hinweis = papier.querySelector('.hinweis'), knopf = papier.querySelector('.antwort'), einkauf = $('#einkauf'), eimer = $('#eimer'), kiste = $('#lagerkiste'), tippKnopf = papier.querySelector('.tippknopf');
   const leiste = $('#werkzeuge'), regal = $('#regal'), kauf = $('#kauf'), ring = $('#ring'), handBild = $('#hand'), flaeche = $('#geraet'), linse = $('#linse');
-  let r = null, werkzeug = null, punkte = [], getestet = null, meldung = null, fertig = null, melde = () => {}, gewaehlt = null, ansicht = 'vorne', gemessen = false, ziel = null;
+  let r = null, werkzeug = null, punkte = [], getestet = null, meldung = null, fertig = null, melde = () => {}, gewaehlt = null, ansicht = 'vorne', gemessen = false, ziel = null, tipp = 0, sicher = false;
   const text = eintrag => setzeText(eintrag, r.geraet);
 
   tisch.addEventListener('pointerdown', e => e.stopPropagation());
@@ -32,11 +35,14 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, hat, vorrat, ton, ler
     b.innerHTML = `<img src="werkzeug-${id}.webp" alt="" draggable="false"><span>${name}</span>`;
     b.onclick = () => nimm(werkzeug === id ? null : id); leiste.append(b);
   }
-  // Im Regal sind nur die Kisten beschriftet, die zum Gerät auf der Matte passen.
-  const fuelleRegal = () => regal.replaceChildren(...Object.entries(KISTEN[r.geraet]).map(([id, [x, y, b, h]]) => {
-    const k = document.createElement('button'); k.type = 'button'; k.dataset.teil = id; k.style.cssText = `left:${x}%;top:${y}%;width:${b}%;height:${h}%`;
-    k.innerHTML = `<span>${TEILNAMEN[id]}</span>`; k.onclick = () => zeigeKauf(id); return k;
-  }));
+  // Liegt ein Gerät auf der Matte, sind seine Kisten beschriftet. Sonst steht an jeder Kiste nur, wie viel darin liegt.
+  function fuelleRegal() {
+    regal.replaceChildren(...(r ? [r.geraet] : geraete()).flatMap(g => Object.entries(KISTEN[g]).map(([id, [x, y, b, h]]) => {
+      const k = document.createElement('button'), n = vorrat(g, id), wort = `${TEILNAMEN[id]}, ${n ? n + ' da' : 'leer'}`; k.type = 'button'; k.dataset.teil = id; k.style.cssText = `left:${x}%;top:${y}%;width:${b}%;height:${h}%`;
+      const s = document.createElement('span'); s.textContent = r ? wort : n; k.append(s); k.setAttribute('aria-label', `${GERAETENAMEN[g]}, ${wort}`);
+      k.classList.toggle('leer', !n); k.classList.toggle('gesucht', !!r && !r.alt && imMuell(r, id)); k.onclick = () => zeigeKauf(id, g); return k;
+    })));
+  }
 
   const bank = erstelleWerkbank(flaeche, linse);
   const griffe = erstelleHandgriffe(flaeche, bank, {
@@ -47,12 +53,20 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, hat, vorrat, ton, ler
       const s = SPITZE[werkzeug], zeigen = !!s && !weg; handBild.hidden = !zeigen; flaeche.style.cursor = zeigen || werkzeug === 'lupe' ? 'none' : aktiv ? 'grabbing' : 'grab';
       if (zeigen) handBild.style.transform = `translate(${x}px, ${y}px) translate(${-s[0] * 100}%, ${-s[1] * 100}%)`;
     },
-    // Der Eimer kommt als Sprechblase von unten, sobald ich ein altes Teil trage. Sagt, ob ich darüber bin.
+    // Der Eimer kommt als Sprechblase von unten, sobald ich ein altes Teil trage. Beim Altgerät kommt das Lager dazu.
+    // Sagt, worüber ich bin: 'eimer', 'lager' oder null.
     eimer(ort) {
-      const x = eimer.offsetLeft, drin = !!ort && ort[0] > x - 16 && ort[0] < x + eimer.offsetWidth + 16 && ort[1] > eimer.offsetTop - 16;
-      eimer.classList.toggle('da', !!ort); eimer.classList.toggle('offen', drin); return drin;
+      const ueber = e => !!ort && ort[0] > e.offsetLeft - 4 && ort[0] < e.offsetLeft + e.offsetWidth + 4 && ort[1] > e.offsetTop - 16;
+      spiel.classList.toggle('sortiert', !!r?.alt); let wo = null;
+      for (const [e, name, zeigen] of [[eimer, 'eimer', true], [kiste, 'lager', !!r?.alt]]) { const drin = zeigen && ueber(e); if (drin) wo = name; e.classList.toggle('da', !!ort && zeigen); e.classList.toggle('offen', drin); }
+      return wo;
     }
   });
+
+  // Der Tipp zeigt ein paar Sekunden lang, was als Nächstes möglich ist. Sonst verrät die Matte nichts.
+  function gibTipp(an) { clearTimeout(tipp); tipp = an ? setTimeout(() => { tipp = 0; if (r) zeichne(); }, ZEITEN.tipp) : 0; }
+  tippKnopf.onclick = () => { meldung = null; gibTipp(!tipp); zeichne(); };
+  papier.querySelector('.beiseite').onclick = () => { if (!beiseite()) { meldung = 'Auf der Ablage ist kein Platz mehr frei.'; zeichne(); } };
 
   function nimm(id) {
     werkzeug = id; punkte = []; meldung = null; griffe.abbruch(); bank.werkzeug(id);
@@ -79,49 +93,61 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, hat, vorrat, ton, ler
   function zeichne() {
     const lern = lernt() ? lernschritt(r, { werkzeug, gemessen, getestet, ansicht }) : null;
     ziel = lern?.ziel || null; if (punkte.includes('mess0') && ziel === 'teil:mess0') ziel = 'teil:mess1'; schluss.hidden = !lernt(); if (!zeigt) folge();
-    const frisch = hatFrisches(r), h = werkzeug === 'loetkolben' && !frisch && loesbar(r).includes('chip') ? 'ausloeten' : naechsterHinweis(r);
+    const frisch = hatFrisches(r), h = werkzeug === 'loetkolben' && !frisch && loesbar(r).includes('chip') ? 'ausloeten' : werkzeug === 'loetkolben' && !frisch && loetbar(r) ? 'kabelLoeten' : naechsterHinweis(r);
     const { teile, schritte } = plan(r), [erster, [anfang]] = Object.entries(schritte)[0];
-    hinweis.textContent = lern?.text ? [meldung && text(meldung), meldung !== MELDUNG.messen1 && lern.text].filter(Boolean).join(' ') : text(meldung || HINWEIS[h === 'anfang' && werkzeug === teile[anfang].werkzeug ? erster : h]);
-    knopf.hidden = !istGanz(r); knopf.textContent = getestet === 'gut' ? 'Zurückgeben' : 'Einschalten';
-    const passt = new Set(frisch ? [] : loesbar(r).map(id => teile[id].werkzeug)); if (r.lose) passt.add('loetkolben');
+    const hilfe = !!tipp || lernt() && !!lern; bank.hilfe(hilfe); tippKnopf.setAttribute('aria-pressed', !!tipp); tippKnopf.hidden = !!lern;
+    hinweis.textContent = lern?.text ? [meldung && text(meldung), meldung !== MELDUNG.messen1 && lern.text].filter(Boolean).join(' ') : meldung ? text(meldung) : hilfe ? text(HINWEIS[h === 'anfang' && werkzeug === teile[anfang].werkzeug ? erster : h]) : '';
+    knopf.hidden = !r.alt && !istGanz(r); knopf.classList.toggle('ruhig', !!r.alt && h !== 'altLeer'); knopf.textContent = r.alt ? 'Rest entsorgen' : getestet === 'gut' ? 'Zurückgeben' : r.geraet === 'kopfhoerer' ? 'Anhören' : 'Einschalten';
+    const passt = new Set(frisch || !hilfe ? [] : loesbar(r).map(id => teile[id].werkzeug)); if (hilfe && (r.lose || !frisch && loetbar(r))) passt.add('loetkolben');
+    if (hilfe) { passt.add(beigabeWerkzeug(r)); if (putzziele(r).some(id => id.startsWith('nass-'))) passt.add('pinsel'); }
     leiste.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.werkzeug === werkzeug); b.classList.toggle('passt', passt.has(b.dataset.werkzeug)); });
     // Derselbe Zettel liegt auf der Matte und kommt mit zum Regal.
     const posten = teileliste(r); einkauf.hidden = !posten.length || ansicht !== 'links';
     for (const liste of spiel.querySelectorAll('.liste')) {
       liste.hidden = !posten.length;
       liste.replaceChildren(...posten.map(({ id, stand }) => {
-      const li = document.createElement('li'), s = document.createElement('span'); li.className = stand; s.textContent = STAND[stand]; li.append(TEILNAMEN[id], s); return li;
+      const li = document.createElement('li'), s = document.createElement('span'); li.className = stand; s.textContent = STAND[stand === 'kaufen' && vorrat(r.geraet, id) ? 'imLager' : stand]; li.append(TEILNAMEN[id], s); return li;
       }));
     }
-    regal.querySelectorAll('button').forEach(b => { const id = b.dataset.teil, n = vorrat(r.geraet, id); b.classList.toggle('gesucht', imMuell(r, id)); b.firstChild.textContent = TEILNAMEN[id] + (n ? `, ${n} da` : ''); });
+    fuelleRegal();
   }
   // Neuer Zustand: merken, sichern, zeigen.
   function setze(neu, text = null) {
-    if (neu !== r) { r = neu; getestet = null; bank.anzeige('aus'); bank.zeige(r); melde(r); }
+    sicher = false; if (neu !== r) { gibTipp(false); r = neu; getestet = null; bank.anzeige('aus'); bank.zeige(r); melde(r); }
     meldung = text; zeichne();
   }
 
   // Welches Geräusch zu einem fertigen Handgriff gehört.
   function klinge(was, id, vorher) {
-    const w = plan(r).teile[id]?.werkzeug;
+    const w = id === 'pfusch' ? { schraube: 'schraubenzieher' }[r.pfusch.art] : plan(r).teile[id]?.werkzeug;
     if (was === 'messen') ton.spiele(punkte.length ? 'messen' : 'messwert');
     else if (was === 'lupe') return;
     else if (r === vorher) ton.spiele('dumpf');
-    else ton.spiele({ loesen: { schraubenzieher: 'schraube', plektrum: 'heraus', saugnapf: 'plopp' }[w] || 'heraus', loeten: 'sitzt', einsetzen: 'sitzt', wegwerfen: 'eimer', putzen: 'sauber' }[was]);
+    else ton.spiele({ loesen: { schraubenzieher: 'schraube', plektrum: 'heraus', saugnapf: 'plopp' }[w] || 'heraus', loeten: 'sitzt', einsetzen: 'sitzt', wegwerfen: 'eimer', lagern: 'sitzt', putzen: 'sauber' }[was]);
   }
   function tu(was, id) { const vorher = r; fuehreAus(was, id); klinge(was, id, vorher); }
   function fuehreAus(was, id) {
-    if (was === 'loesen') setze(loese(r, id));
+    if (was === 'loesen' && id === 'fund') setze(nimmBeigabe(r, id), r.fund.id === 'muenze' && r.fund.schuld ? MELDUNG.muenzeRaus : FUND[r.fund.id].weg);
+    else if (was === 'loesen' && id === 'pfusch') setze(nimmBeigabe(r, id), PFUSCHTEXT[r.pfusch.art].weg);
+    else if (was === 'loesen') { const schief = id === 'stecker' && steckerSchief(r); setze(loese(r, id), schief ? MELDUNG.steckerGerade : null); }
+    else if (was === 'loeten' && id === 'kabel') { const neu = loeteKabel(r); setze(neu, neu === r ? MELDUNG.nichtsZuLoeten : MELDUNG.kabelGeloetet); }
     else if (was === 'loeten') setze(loeteAn(r));
     else if (was === 'einsetzen') setze(setzeEin(r, id));
-    else if (was === 'wegwerfen') { const neu = wirfWeg(r, id); setze(neu, neu === r ? MELDUNG.neuBehalten : null); }
-    else if (was === 'putzen') { const neu = reinige(r, id); setze(neu, neu === r ? MELDUNG.nichtsZuPutzen : MELDUNG['sauber' + id[0].toUpperCase() + id.slice(1)]); bank.zeige(r); }
-    else if (was === 'lupe') { const t = BEFUND[id]?.[befund(r, id)]; if (t) setze(r, t); }
+    else if (was === 'wegwerfen') { const neu = wirfWeg(r, id); setze(neu, neu === r ? MELDUNG.neuBehalten : r.alt ? null : vorrat(r.geraet, id) ? MELDUNG.weggeworfenDa : MELDUNG.weggeworfenLeer); }
+    else if (was === 'lagern') {
+      if (!lagert(r, id)) return setze(r, MELDUNG.altKaputt);
+      if (vorrat(r.geraet, id) >= VORRAT_MAX) return setze(r, MELDUNG.altVoll);
+      lagereEin(r.geraet, id); setze(insLager(r, id), MELDUNG.altImLager);
+    }
+    else if (was === 'putzen') { const neu = reinige(r, id); setze(neu, neu === r ? MELDUNG.nichtsZuPutzen : id.startsWith('nass-') ? MELDUNG.sauberNass : MELDUNG['sauber' + id[0].toUpperCase() + id.slice(1)]); bank.zeige(r); }
+    else if (was === 'lupe') { const b = befund(r, id), t = id === 'fund' ? FUND[r.fund.id].lupe : id === 'pfusch' ? PFUSCHTEXT[r.pfusch.art].lupe : BEFUND[id]?.[b] || BEFUND_ALLE[b]; if (t) setze(r, t); }
     else if (was === 'messen') {
       if (!punkte.includes(id)) punkte = [...punkte, id];
       bank.gemessen(punkte);
       if (punkte.length < 2) return setze(r, MELDUNG.messen1);
-      const v = messwert(r); punkte = []; gemessen = true; bank.gemessen(punkte); setze(r, v === 0 ? MELDUNG.volt0 : v < 3.6 ? MELDUNG.voltSchwach : MELDUNG.voltGut);
+      const v = messwert(r); punkte = [];
+      if (v === null) { bank.gemessen(punkte); return setze(r, MELDUNG.messenNass); }
+      gemessen = true; bank.gemessen(punkte); setze(r, v === 0 ? MELDUNG.volt0 : v === 3.4 ? MELDUNG.voltSchwach : MELDUNG.voltGut);
     }
     else if (was === 'braucht' && id === 'loetkolben' && !hat('loeten')) setze(r, MELDUNG.ohneLoeten);
     else if (was === 'braucht') setze(r, `Dafür brauchst du: ${WERKZEUGNAMEN[id]}.`);
@@ -129,9 +155,14 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, hat, vorrat, ton, ler
   }
 
   knopf.onclick = () => {
+    if (r.alt) {
+      // Liegt noch etwas drin, fragt der Knopf einmal nach.
+      if (!sicher && naechsterHinweis(r) !== 'altLeer') { setze(r, 'Es sind noch Teile da. Drück nochmals, dann kommt alles weg.'); sicher = true; return; }
+      ton.spiele('eimer'); const f = fertig; fertig = null; f?.(r); return;
+    }
     if (getestet === 'gut') { const f = fertig; fertig = null; f?.(r); return; }
     getestet = einschalten(r);
-    ton.spiele({ gut: 'gut', dunkel: 'dunkel', heiss: 'heiss', knackt: 'knackt', piepst: 'piepst', schwarz: 'brummt', daten: 'brummt' }[getestet] || 'knopf'); bank.anzeige(['dunkel', 'heiss', 'piepst'].includes(getestet) ? 'aus' : getestet === 'flackern' ? 'flackern' : 'an');
+    ton.spiele({ gut: 'gut', dunkel: 'dunkel', heiss: 'heiss', knackt: 'knackt', piepst: 'piepst', schwarz: 'brummt', daten: 'brummt', rauscht: 'rauscht', leiert: 'leiert', steht: 'brummt', klemmt: 'knackt' }[getestet] || 'knopf'); bank.anzeige(['dunkel', 'heiss', 'piepst'].includes(getestet) ? 'aus' : getestet === 'flackern' ? 'flackern' : 'an');
     if (werkzeug) { const g = getestet; nimm(null); getestet = g; }
     if (getestet !== 'gut') { r = merkeFehlversuch(r); melde(r); bank.zeige(r); }
     meldung = MELDUNG[getestet]; zeichne();
@@ -139,37 +170,41 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, hat, vorrat, ton, ler
 
   // --- Regal ---
   // Am Handy ist nur ein Teil des Regals zu sehen, darum rückt die gesuchte Kiste ins Bild.
-  function rueckeZurKiste() { if (r.muell.length) { const [x, , b] = KISTEN[r.geraet][r.muell[0]]; raum.rueckeRegal((x + b / 2) / 100); } }
-  function zeigeKauf(id) {
-    gewaehlt = id; const grund = hindernis(r, id), n = vorrat(r.geraet, id), knopf = kauf.querySelector('.antwort');
-    kauf.querySelector('.name').textContent = `${TEILNAMEN[id]}, ${n ? `${n} im Regal` : yen(PREISE[r.geraet][id])}`;
-    kauf.querySelector('.text').textContent = text(MELDUNG[grund || (n ? 'imVorrat' : 'passt')]);
-    knopf.textContent = n ? 'Nehmen' : 'Kaufen'; knopf.hidden = !!grund; kauf.hidden = false;
+  function rueckeZurKiste() { if (!r.alt && r.muell.length) { const [x, , b] = KISTEN[r.geraet][r.muell[0]]; raum.rueckeRegal((x + b / 2) / 100); } }
+  const kaufKnopf = kauf.querySelector('.antwort');
+  function zeigeKauf(id, g) {
+    const n = vorrat(g, id), grund = !r ? 'ohne' : r.alt ? 'altesGeraet' : hindernis(r, id); gewaehlt = id;
+    kauf.querySelector('.name').textContent = `${TEILNAMEN[id]}, ${n ? n + ' im Lager' : 'leer'}`;
+    kauf.querySelector('.text').textContent = grund === 'ohne' ? `Passt zum Gerät: ${GERAETENAMEN[g]}.` : text(MELDUNG[!n && (!grund || grund === 'nochDa' || grund === 'nochDrin') ? 'leer' : grund || 'imVorrat']);
+    kaufKnopf.textContent = n ? 'Nehmen' : 'Zum Computer'; kaufKnopf.hidden = n ? !!grund : false; kauf.hidden = false;
+    kaufKnopf.onclick = n ? hole : () => { kauf.hidden = true; raum.schaue('rechts'); bestelle(); };
   }
-  kauf.querySelector('.antwort').onclick = () => {
-    const neu = tausche(r, gewaehlt); if (neu === r) return;
-    ton.spiele(vorrat(r.geraet, gewaehlt) ? 'heraus' : 'muenzen'); nimmTeil(gewaehlt); setze(neu); kauf.hidden = true;
+  function hole() {
+    const neu = tausche(r, gewaehlt); if (neu === r || !vorrat(r.geraet, gewaehlt)) return;
+    ton.spiele('heraus'); nimmTeil(r.geraet, gewaehlt); setze(neu); kauf.hidden = true;
     if (r.muell.length) rueckeZurKiste(); else raum.schaue('vorne'); // Steht noch etwas auf dem Zettel, bleibe ich am Regal.
-  };
+  }
 
   function aktualisiere() {
     leiste.querySelector('[data-werkzeug=loetkolben]').hidden = !hat('loeten');
-    bank.ausbau({ lupe: hat('lupe'), lampe: hat('lampe') }); if (r) zeichne();
+    bank.ausbau({ lupe: hat('lupe'), lampe: hat('lampe') }); if (r) zeichne(); else fuelleRegal();
   }
-  aktualisiere();
+  regal.hidden = false; aktualisiere();
 
   return {
     aktualisiere, // nach einem Einkauf am Computer
-    // Läuft, bis das Gerät repariert zurückgegeben wird. `sofort`: nach dem Laden ohne Bewegung.
-    repariere(auftrag, name, reparatur, beiAenderung, sofort) {
+    // Läuft, bis das Gerät fertig ist (dann kommt die Reparatur zurück) oder zur Seite gelegt wird (null).
+    // `sofort`: nach dem Laden ohne Bewegung.
+    unterbrich() { const f = fertig; fertig = null; f?.(null); },
+    repariere(name, problem, reparatur, beiAenderung, sofort) {
       r = reparatur; melde = beiAenderung; getestet = null; gemessen = false;
-      papier.querySelector('.name').textContent = name; papier.querySelector('.problem').textContent = auftrag.problem;
-      tisch.hidden = regal.hidden = false; spiel.classList.add('arbeitet'); fuelleRegal(); bank.oeffne(r.geraet); bank.zeige(r, true); nimm(null);
+      papier.querySelector('.name').textContent = name; papier.querySelector('.problem').textContent = problem; kauf.hidden = true; gibTipp(false);
+      tisch.hidden = false; spiel.classList.add('arbeitet'); bank.oeffne(r.geraet); bank.zeige(r, true); nimm(null);
       if (!sofort) tisch.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 520, easing: 'cubic-bezier(.22, 1, .36, 1)' });
       return new Promise(f => { fertig = f; });
     },
     async raeumeAuf() {
-      griffe.abbruch(); ziel = null; zeiger.hidden = true; kauf.hidden = regal.hidden = einkauf.hidden = true; r = null; spiel.classList.remove('arbeitet');
+      griffe.abbruch(); ziel = null; zeiger.hidden = true; kauf.hidden = einkauf.hidden = true; gibTipp(false); r = null; fuelleRegal(); spiel.classList.remove('arbeitet');
       await tisch.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 380, easing: 'cubic-bezier(.5, 0, .75, .4)' }).finished;
       tisch.hidden = true; bank.schliesse();
     },
