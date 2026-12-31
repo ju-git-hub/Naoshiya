@@ -5,7 +5,7 @@ import { SCHULDIG, ANDENKEN, KLEBT, PFUSCH, WASSERTEILE, teilVon, wirkungVon } f
 import { geraeteVon, hat } from './laden.js';
 
 export function neuerZustand() {
-  return { stimmung: ERSTE_STIMMUNG, bedient: 0, letzteKunden: [], geld: STARTGELD, schuld: 0, letzterFehler: null, ausbau: [], vorrat: { ...VORRAT_AM_ANFANG }, ablage: [], inserate: [], neu: null, lernt: true };
+  return { stimmung: ERSTE_STIMMUNG, bedient: 0, letzteKunden: [], geld: STARTGELD, schuld: 0, kredit: null, letzterFehler: null, ausbau: [], vorrat: { ...VORRAT_AM_ANFANG }, ablage: [], inserate: [], neu: null, lernt: true };
 }
 
 const eines = (liste, zufall) => liste[Math.floor(zufall() * liste.length)];

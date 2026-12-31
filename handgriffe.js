@@ -1,9 +1,10 @@
 // Handgriffe mit Maus und Finger: halten, ziehen, wischen, antippen.
 // Ändert selbst nichts am Handy, sondern meldet fertige Handgriffe über tu(was, teil).
+// `tempo`: Anteil der Dauer mit besserem Werkzeug, `weich`: Anteil des Wegs beim Öffnen, mit der Heizmatte kürzer.
 import { HANDGRIFF } from './werte.js';
 import { plan, loesbar, einsetzbar, istWeg, istZu, messbar, werkzeugFuer, hatFrisches, beigabeWerkzeug, loetbar } from './reparatur.js';
 
-export function erstelleHandgriffe(flaeche, bank, { reparatur, werkzeug, tempo, tu, ring, hand, eimer, linse, strich }) {
+export function erstelleHandgriffe(flaeche, bank, { reparatur, werkzeug, tempo, weich, tu, ring, hand, eimer, linse, strich }) {
   let g = null; // laufender Handgriff
   const heiss = id => id === 'chip' || id === 'kabel';
   let schon = 0; // Die Lötstelle bleibt warm: Wer beim Löten absetzt, macht dort weiter.
@@ -81,7 +82,7 @@ export function erstelleHandgriffe(flaeche, bank, { reparatur, werkzeug, tempo, 
     if (g.art === 'kante') streiche(x, y);
   });
   let kante = 0;
-  function streiche(x, y) { const anteil = bank.kante(x, y); if (anteil > kante) strich('kante'); kante = anteil; if (anteil >= .9) { kante = 0; ende(); tu('loesen', 'rand'); } }
+  function streiche(x, y) { const anteil = bank.kante(x, y); if (anteil > kante) strich('kante'); kante = anteil; if (anteil >= .9 * weich()) { kante = 0; ende(); tu('loesen', 'rand'); } }
 
   flaeche.addEventListener('pointermove', e => {
     const [x, y] = stelle(e);
@@ -96,7 +97,7 @@ export function erstelleHandgriffe(flaeche, bank, { reparatur, werkzeug, tempo, 
     else if (g.art === 'tragen') { g.unterwegs ||= Math.hypot(dx, dy) > 12; bank.ziehe(g.id, dx, dy); if (g.alt && g.unterwegs) eimer([e.clientX, e.clientY]); }
     else if (g.art === 'kante') streiche(x, y);
     else if (g.art === 'pinsel') { const b = bank.punktVon('putz-' + g.id), drauf = g.id.startsWith('nass-') ? bank.triff(x, y).putz === g.id : Math.hypot(b.x - x, b.y - y) < 80; if (drauf && schritt) { g.weg += schritt; strich('pinsel'); } bank.putze(g.weg / g.strecke, g.id); if (g.weg >= g.strecke) { const id = g.id; ende(); tu('putzen', id); } }
-    else if (g.art === 'heben') { const a = Math.max(0, -dy) / HANDGRIFF.heben; bank.ziehe(g.id, dx * .2, Math.min(0, dy) * .35, a * 1.2); if (a >= 1) { const id = g.id; ende(); tu('loesen', id); } }
+    else if (g.art === 'heben') { const a = Math.max(0, -dy) / (HANDGRIFF.heben * weich()); bank.ziehe(g.id, dx * .2, Math.min(0, dy) * .35, a * 1.2); if (a >= 1) { const id = g.id; ende(); tu('loesen', id); } }
     else if (g.art === 'ziehen') { bank.ziehe(g.id, dx, dy); if (Math.hypot(dx, dy) > (bank.istKlein(g.id) ? HANDGRIFF.stecker : HANDGRIFF.ziehen)) { const id = g.id; ende(); tu('loesen', id); } }
     else if (g.art === 'drehen') { g.gedreht ||= Math.hypot(dx, dy) > 8; if (g.gedreht) bank.drehe(vx, vy); }
   });

@@ -1,6 +1,6 @@
 // Service Worker: Das Spiel startet auch ohne Internet.
 // Nach jeder Änderung an einer Datei VERSION erhöhen, sonst zeigen installierte Apps die alte Fassung.
-const NAME = 'naoshiya-', VERSION = `${NAME}v8`;
+const NAME = 'naoshiya-', VERSION = `${NAME}v9`;
 const DATEIEN = [
   './',
   'index.html',
@@ -63,11 +63,13 @@ const DATEIEN = [
   'kunde-studentin-erfreut.webp',
   'kunde-studentin-normal.webp',
   'kunde-taxi-normal.webp',
+  'kredit.js',
   'laden.js',
   'manifest.webmanifest',
   'matte.webp',
   'oberflaeche.js',
   'pc.js',
+  'produktbild.js',
   'raum.js',
   'reparatur.js',
   'speicher.js',
@@ -80,11 +82,14 @@ const DATEIEN = [
   'titel.js',
   'titelbild.webp',
   'ton.js',
+  'tresor.js',
+  'tresor.webp',
   'wagen-links.webp',
   'wagen-rechts.webp',
   'wagen-vorne.webp',
   'werkbank.js',
   'werkstatt.js',
+  'werkzeugformen.js',
   'werkzeug-loetkolben.webp',
   'werkzeug-lupe.webp',
   'werkzeug-messgeraet.webp',

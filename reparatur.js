@@ -220,6 +220,9 @@ export const fehlerVon = r => [r.defekt && { teil: r.defekt, art: r.art }, r.zwe
 const putzbar = f => f.art === 'staub' || f.teil === 'waermeleitpaste';
 const behoben = (r, f) => r.neu.includes(f.teil) || r.gereinigt && putzbar(f) || !!r.geloetet && f.teil === 'kabel';
 
+// Das Teil, an dem es gerade liegt. null: kein Teil ist schuld.
+export const diagnose = r => fehlerVon(r).find(f => !behoben(r, f))?.teil || null;
+
 // Was der Pinsel gerade erreicht: Buchse, Lüfter, Tonkopf und Objektiv, alte Paste auf dem Prozessor und den Belag nach einem Wasserschaden (nass-Teil).
 export function putzziele(r) {
   if (r.alt) return [];

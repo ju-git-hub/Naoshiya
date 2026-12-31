@@ -5,6 +5,7 @@
   --feder: cubic-bezier(.22, 1, .36, 1);
   --rand: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   --unten: max(16px, env(safe-area-inset-bottom));
+  --kopf: max(16px, env(safe-area-inset-top)); /* unter der Leiste, die das Handy oben zeigt */
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -66,7 +67,7 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 .papier .antwort:active { transform: scale(.96); }
 
 #stimmung {
-  position: absolute; z-index: 3; top: max(16px, env(safe-area-inset-top)); right: calc(var(--rand) + 52px); display: flex; align-items: center; gap: 8px;
+  position: absolute; z-index: 3; top: var(--kopf); right: calc(var(--rand) + 52px); display: flex; align-items: center; gap: 8px;
   min-height: 44px; padding: 0 16px 0 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .9375rem;
 }
 #stimmung svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -95,6 +96,10 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 
 /* Hochformat: oben der Wagen, unten der Tresen mit Zettel und Knöpfen */
 .stapel .ansicht::after { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: linear-gradient(#0000, #0008); pointer-events: none; }
+/* Aufgeklappt: oben ein Balken mit den Anzeigen, dann das ganze Bild, unten der Zettel */
+.stapel:not(.hoch) .ansicht { top: calc(var(--kopf) + 56px); }
+.stapel:not(.hoch) #streifen { background: linear-gradient(#0000, #0008) 0 0 / 100% calc(var(--kopf) + 56px) no-repeat; }
+.stapel:not(.hoch) #zettel { left: var(--rand); right: var(--rand); top: auto; bottom: calc(var(--unten) + 68px); width: auto; max-width: 560px; margin: 0 auto; }
 .hoch #zettel { left: var(--rand); right: var(--rand); top: calc(var(--sicht) - 24px); width: auto; max-width: 480px; margin: 0 auto; }
 
 /* Niedriges Querformat am Handy */
@@ -107,7 +112,7 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 }
 
 /* Geld, Ablage und Regal */
-#oben { position: absolute; z-index: 3; top: max(16px, env(safe-area-inset-top)); left: var(--rand); display: flex; gap: 8px; }
+#oben { position: absolute; z-index: 3; top: var(--kopf); left: var(--rand); display: flex; gap: 8px; }
 #ablageknopf { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .9375rem; }
 #ablageknopf svg { width: 20px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #ablageknopf .zahl { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -124,6 +129,8 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
   box-shadow: 0 2px 4px #0006;
 }
 #regal .leer span { background: #C9C2B2; }
+.stapel #regal span { width: min-content; white-space: normal; text-align: center; line-height: 1.2; } /* schmale Kisten: Schilder zweizeilig, sonst überdecken sie sich */
+.stapel #regal [data-teil="blitz"] span { top: -8px; bottom: auto; }
 #kauf { position: absolute; z-index: 4; left: 50%; bottom: calc(var(--unten) + 68px); width: min(310px, 100% - 2 * var(--rand)); transform: translateX(-50%); }
 
 /* Arbeitsmatte: gemalter Tisch, darüber das Gerät in 3D */
@@ -137,14 +144,15 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 #ring .voll { stroke: var(--accent); stroke-width: 5; stroke-dasharray: 1; stroke-dashoffset: var(--rest, 1); transform: rotate(-90deg); }
 #linse { position: absolute; left: 0; top: 0; width: 220px; height: 220px; border-radius: 50%; border: 8px solid #2D3A56; box-shadow: 0 0 0 2px #151A2B, 0 8px 20px #0007; pointer-events: none; }
 
-#arbeit { position: absolute; left: var(--rand); top: 76px; width: 248px; }
+#arbeit { position: absolute; left: var(--rand); top: calc(var(--kopf) + 60px); width: 248px; }
 .papier .problem { margin-top: 4px; font-size: .9375rem; line-height: 1.4; color: #4A4E60; }
 .papier .hinweis { margin-top: 12px; font-size: 1.0625rem; line-height: 1.4; text-wrap: pretty; }
 /* Alles, was man mit dem Gerät auf der Matte tun kann */
 .griffe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .griffe .antwort { margin: 0; }
 .klein { min-height: 44px; padding: 8px 14px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px #6B4A22; color: #6B4A22; font-size: .9375rem; font-weight: 600; transition: background-color 180ms var(--feder), transform 180ms var(--feder); }
-.griffe .ruhig { background: none; box-shadow: inset 0 0 0 1.5px #6B4A22; color: #6B4A22; font-size: .9375rem; padding: 8px 14px; }: scale(.96); }
+.griffe .ruhig { background: none; box-shadow: inset 0 0 0 1.5px #6B4A22; color: #6B4A22; font-size: .9375rem; padding: 8px 14px; }
+.klein:active { transform: scale(.96); }
 .klein[aria-pressed="true"] { background: #6B4A22; color: var(--text); }
 /* Liste der ausgebauten Teile, mit Kästchen zum Abhaken */
 .liste { margin-top: 12px; padding: 8px 0 0; list-style: none; border-top: 1px solid #12182B2E; font-size: .9375rem; line-height: 24px; }
@@ -156,14 +164,14 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 #regal .gesucht span { background: var(--accent); color: var(--tinte); }
 
 /* Derselbe Zettel am Regal, am gleichen Platz wie auf der Matte */
-#einkauf { position: absolute; z-index: 3; left: var(--rand); top: 76px; width: 232px; }
+#einkauf { position: absolute; z-index: 3; left: var(--rand); top: calc(var(--kopf) + 60px); width: 232px; }
 #einkauf .papier { padding: 16px 16px 28px; }
 #einkauf .liste { margin-top: 8px; }
-.hoch #einkauf { right: var(--rand); top: auto; bottom: calc(var(--unten) + 60px); width: auto; max-width: 480px; margin: 0 auto; }
-.hoch #einkauf .papier { padding: 8px 16px 20px; }
-.hoch #einkauf .name { display: none; }
-.hoch #einkauf:has(~ #kauf:not([hidden])) { visibility: hidden; }
-.hoch #einkauf .liste { margin: 0; padding: 0; border: 0; }
+.stapel #einkauf { right: var(--rand); top: auto; bottom: calc(var(--unten) + 60px); width: auto; max-width: 480px; margin: 0 auto; }
+.stapel #einkauf .papier { padding: 8px 16px 20px; }
+.stapel #einkauf .name { display: none; }
+.stapel #einkauf:has(~ #kauf:not([hidden])) { visibility: hidden; }
+.stapel #einkauf .liste { margin: 0; padding: 0; border: 0; }
 
 /* In flachen Fenstern läge die unterste Reihe des Regals hinter den Knöpfen. Dort stehen sie rechts übereinander. */
 @media (max-height: 480px) and (orientation: landscape), (min-aspect-ratio: 2/1) {
@@ -188,7 +196,7 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 #lagerkiste .pfeil { transition: transform 220ms var(--feder); }
 #lagerkiste.offen .pfeil { transform: translateY(5px); }
 
-#werkzeuge { position: absolute; right: var(--rand); top: 76px; bottom: 16px; width: 92px; display: grid; grid-auto-rows: minmax(0, 96px); align-content: center; gap: 4px; }
+#werkzeuge { position: absolute; right: var(--rand); top: calc(var(--kopf) + 60px); bottom: 16px; width: 92px; display: grid; grid-auto-rows: minmax(0, 96px); align-content: center; gap: 4px; }
 #werkzeuge button {
   position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 4px; padding: 8px 4px 4px; border-radius: 10px; background: #E9DFC8; color: var(--bg);
   border: 2px solid #C9B994; transition: transform 180ms var(--feder), background-color 180ms var(--feder);
@@ -198,17 +206,17 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 #werkzeuge .passt { border-color: var(--accent); }
 #werkzeuge [aria-pressed="true"] { background: var(--accent-hover); border-color: var(--text); transform: translateX(-8px); }
 
-.stapel #arbeit { right: var(--rand); top: 72px; width: auto; max-width: 480px; margin: 0 auto; }
+.stapel #arbeit { right: var(--rand); top: calc(var(--kopf) + 56px); width: auto; max-width: 480px; margin: 0 auto; }
 .stapel #arbeit .papier { padding: 12px 16px 24px; }
 .stapel #arbeit:has(.hinweis:not(:empty)) .problem, .stapel #arbeit .name { display: none; }
 .stapel #arbeit :is(.hinweis, .problem) { margin-top: 0; font-size: 1rem; }
 .stapel .griffe { margin-top: 8px; }
 .hinweis:empty { display: none; }
-:where(.stapel #arbeit, .hoch #einkauf) .liste { display: flex; flex-wrap: wrap; column-gap: 16px; margin-top: 8px; padding-top: 4px; font-size: .8125rem; line-height: 22px; }
-:where(.stapel #arbeit, .hoch #einkauf) .liste li { gap: 4px; padding-left: 20px; }
-:where(.stapel #arbeit, .hoch #einkauf) .liste .ausgebaut span { display: none; }
-:where(.stapel #arbeit, .hoch #einkauf) .liste li::before { top: 4px; }
-:where(.stapel #arbeit, .hoch #einkauf) .liste .ersetzt::after { top: 5px; }
+:where(.stapel #arbeit, .stapel #einkauf) .liste { display: flex; flex-wrap: wrap; column-gap: 16px; margin-top: 8px; padding-top: 4px; font-size: .8125rem; line-height: 22px; }
+:where(.stapel #arbeit, .stapel #einkauf) .liste li { gap: 4px; padding-left: 20px; }
+:where(.stapel #arbeit, .stapel #einkauf) .liste .ausgebaut span { display: none; }
+:where(.stapel #arbeit, .stapel #einkauf) .liste li::before { top: 4px; }
+:where(.stapel #arbeit, .stapel #einkauf) .liste .ersetzt::after { top: 5px; }
 .stapel #werkzeuge { left: var(--rand); right: var(--rand); top: auto; bottom: calc(var(--unten) + 64px); width: auto; max-width: 480px; margin: 0 auto; grid-auto-rows: 56px; grid-template-columns: repeat(7, 1fr); }
 .stapel #werkzeuge button { grid-template-rows: minmax(0, 1fr); padding: 4px; }
 .stapel #werkzeuge span { display: none; }
@@ -270,14 +278,14 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 #rechner:active { transform: scale(.97); }
 
 /* Der Laden füllt den Bildschirm des Computers */
-#laden { width: min(960px, 100% - 32px); height: min(600px, 100% - 32px); max-width: none; max-height: none; margin: auto; padding: 0; border: 12px solid #D8CBA6; border-radius: 22px; outline: 3px solid #1B1206; background: var(--bg); color: var(--text); overflow: hidden; }
+#laden { inset: var(--kopf) 0 var(--unten); width: min(960px, 100% - 32px); height: min(600px, 100% - var(--kopf) - var(--unten)); max-width: none; max-height: none; margin: auto; padding: 0; border: 12px solid #D8CBA6; border-radius: 22px; outline: 3px solid #1B1206; background: var(--bg); color: var(--text); overflow: hidden; }
 #laden::backdrop { background: #0B0F1CB3; }
 #laden[open] { animation: anschalten 280ms var(--feder); }
 @keyframes anschalten { from { opacity: 0; transform: translateY(12px) scale(.97); } }
 .schirm { display: flex; flex-direction: column; height: 100%; }
 .kopf { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
-.reiter { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); flex: 1; max-width: 640px; }
-.reiter .pille { position: absolute; inset: 0 auto 0 0; width: calc(100% / 6); border-radius: 8px; background: var(--accent); transform: translateX(calc(var(--stelle, 0) * 100%)); transition: transform 340ms var(--feder); }
+.reiter { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); flex: 1; max-width: 680px; }
+.reiter .pille { position: absolute; inset: 0 auto 0 0; width: calc(100% / 7); border-radius: 8px; background: var(--accent); transform: translateX(calc(var(--stelle, 0) * 100%)); transition: transform 340ms var(--feder); }
 .reiter button { position: relative; min-height: 44px; border-radius: 8px; font-size: .9375rem; transition: color 180ms var(--feder); }
 .reiter button[aria-selected="true"] { color: var(--tinte); font-weight: 600; }
 .konto { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -294,9 +302,10 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 .holen:active { transform: scale(.96); }
 
 /* Zertifikate: Urkunden aus Papier, bestanden heisst gestempelt */
-[data-art="zertifikate"] { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: max-content; align-content: center; gap: 16px; }
+[data-art="zertifikate"] { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: max-content; align-content: safe center; gap: 16px; }
 .urkunde { position: relative; display: flex; flex-direction: column; min-height: 320px; padding: 24px 20px 20px; background: var(--text); color: var(--bg); box-shadow: inset 0 0 0 6px var(--text), inset 0 0 0 7px #6B4A22; }
-.zeichen svg { width: 48px; margin-bottom: 16px; fill: none; stroke: #6B4A22; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.urkunde .bild { height: 104px; margin-bottom: 16px; }
+.bild img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .urkunde .worte { flex: 1; }
 .urkunde .lohn { margin-top: 12px; color: #6B4A22; font-weight: 600; }
 .urkunde .grund { width: 100%; color: #6B4A22; }
@@ -306,27 +315,57 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 :is([data-art="werkzeug"], [data-art="deko"]) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 20px 32px; }
 .ware { display: grid; grid-template-columns: 112px 1fr; grid-template-rows: 1fr auto; gap: 8px 16px; }
 .ware .bild { grid-row: 1 / 3; display: grid; place-items: center; width: 112px; height: 112px; padding: 10px; border-radius: 10px; background: #E9DFC8; }
-.ware .bild img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .ware p, .ware .grund, .vorrat .grund, .anzahl { color: var(--muted); }
 .ware > .grund { align-self: end; min-height: 32px; }
 
 /* Material: pro Gerät eine Liste */
 [data-art="material"] { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 24px 40px; }
 .vorrat ul { margin: 8px 0 0; padding: 0; list-style: none; }
-.vorrat li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--border); }
-.vorrat .kasse { grid-column: 2; grid-row: 1 / 3; flex-wrap: nowrap; }
+.vorrat li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; column-gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--border); }
+.vorrat .bild { grid-column: 1; grid-row: 1 / 3; width: 56px; height: 56px; padding: 4px; border-radius: 8px; background: #E9DFC8; }
+.vorrat :is(.teil, .anzahl) { grid-column: 2; }
+.vorrat .kasse { grid-column: 3; grid-row: 1 / 3; flex-wrap: nowrap; }
 .vorrat .holen { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
 .vorrat .teil { align-self: end; }
 .vorrat .teil:has(+ .anzahl:empty) { grid-row: 1 / 3; align-self: center; }
 .anzahl { align-self: start; font-size: .875rem; }
 
-/* Altgeräte: kleine Inserate */
-[data-art="altgeraete"] { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 0 40px; }
-:is(.inserat, #ablage li) { display: grid; grid-template-columns: 44px 1fr; gap: 12px 16px; align-items: start; padding: 20px 0; border-top: 1px solid var(--border); }
-:is(.inserat, #ablage) .zeichen svg { width: 44px; margin: 0; stroke: var(--accent); }
-.inserat .worte { min-height: 4.3em; }
-:is(.inserat, #ablage li) p { color: var(--muted); }
-.inserat .kasse { grid-column: 2; }
+/* Gebrauchtes: ein Marktplatz mit Fotos */
+[data-art="altgeraete"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; gap: 28px 20px; }
+.auswahl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.auswahl button { min-height: 44px; padding: 0 14px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); font-size: .9375rem; transition: background-color 180ms var(--feder), color 180ms var(--feder); }
+.auswahl span { margin-left: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.auswahl [aria-pressed="true"], .auswahl [aria-pressed="true"] span { background: var(--text); color: var(--bg); }
+.auswahl [aria-pressed="true"] { font-weight: 600; }
+.inserat { display: flex; flex-direction: column; gap: 12px; }
+.inserat .foto { display: block; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--surface); }
+.inserat .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.inserat .worte { flex: 1; }
+.inserat .von { font-size: .875rem; color: var(--muted); }
+.inserat .preis { font-size: 1.0625rem; }
+/* Kredite: eine Zeile pro Angebot, der laufende steht oben */
+[data-art="kredit"] { display: grid; align-content: start; }
+:is(.kredit, .laufend) { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 24px; padding: 20px 0; border-top: 1px solid var(--border); }
+[data-art="kredit"] > :first-child { border-top: 0; padding-top: 0; }
+:is(.kredit, .laufend) h3 { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+:is(.kredit, .laufend) :is(p, .grund) { color: var(--muted); }
+.laufend { grid-template-columns: 1fr; padding-bottom: 28px; }
+.laufend .kasse p { margin: 0; }
+.balken { height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface); }
+.balken span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+
+/* Das Versteck: ein Astloch in der Wand, dahinter der Tresor. Kein Hinweis, man muss es finden. */
+#astloch { position: absolute; left: 9.4%; top: 43%; width: 5%; height: 12%; min-width: 44px; border-radius: 50%; }
+#tresor { inset: var(--kopf) 0 var(--unten); width: min(440px, 100% - 32px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--text); overflow: hidden auto; }
+#tresor::backdrop { background: #0B0F1CB3; }
+#tresor[open] { animation: anschalten 280ms var(--feder); }
+#tresor .kopf { justify-content: space-between; padding: 8px 8px 8px 20px; }
+#tresor h2 { font-size: 1.125rem; font-weight: 600; }
+#tresor .innen { display: block; width: 100%; height: auto; }
+#tresor > p { margin: 16px 20px; }
+#tresor .konto { color: var(--muted); font-weight: 400; }
+.betraege { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 20px; }
+.betraege .holen { padding: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Die Ablage */
 #ablage { width: min(520px, 100% - 32px); max-height: calc(100% - 32px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--text); overflow-y: auto; }
@@ -336,12 +375,13 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 #ablage h2 { font-size: 1.125rem; font-weight: 600; }
 #ablage h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; }
 #ablage ul { margin: 0; padding: 0 20px 4px; list-style: none; }
-#ablage li { grid-template-columns: 44px 1fr auto; align-items: center; padding: 16px 0; }
+#ablage li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px 16px; padding: 16px 0; border-top: 1px solid var(--border); }
+#ablage .bild { width: 64px; height: 64px; padding: 4px; border-radius: 8px; background: #E9DFC8; }
 #ablage li:first-child { border-top: 0; }
-#ablage p { margin-top: 4px; font-size: .9375rem; line-height: 1.4; }
+#ablage p { color: var(--muted); margin-top: 4px; font-size: .9375rem; line-height: 1.4; }
 #ablage .frei { display: block; color: var(--muted); }
 #ablage .aufMatte .holen { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
-@media (max-width: 480px) { #ablage li:not(.frei) { grid-template-columns: 44px 1fr; } #ablage li > :last-child:not(:only-child) { grid-column: 2; justify-self: start; } }
+@media (max-width: 480px) { #ablage li:not(.frei) { grid-template-columns: 64px 1fr; } #ablage li > :last-child:not(:only-child) { grid-column: 2; justify-self: start; } }
 
 /* Würfeln: links der Tisch mit dem Becher, rechts Einsatz und Tipp */
 [data-art="wuerfeln"] { display: grid; }
@@ -367,6 +407,7 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 .wurf .regel { margin: 0; color: var(--muted); font-size: .875rem; }
 
 @media (hover: hover) {
+  .auswahl button:not([aria-pressed="true"]):hover { background: var(--border); }
   .wurf .wahl2 button:not(:disabled):hover { background: var(--accent-hover); }
   .holen:hover, .vorrat .holen:hover { background: var(--accent-hover); color: var(--tinte); }
   .reiter button:not([aria-selected="true"]):hover, .zu:hover { color: var(--accent-hover); }
@@ -374,11 +415,11 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 }
 @media (max-width: 760px) {
   [data-art="zertifikate"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
-  :is([data-art="werkzeug"], [data-art="deko"], [data-art="material"], [data-art="altgeraete"]) { grid-template-columns: 1fr; } .inserat .worte { min-height: 0; }
+  :is([data-art="werkzeug"], [data-art="deko"], [data-art="material"]) { grid-template-columns: 1fr; }
 }
-.stapel #laden { height: min(820px, 100% - 32px); }
+.stapel #laden { height: min(960px, 100% - var(--kopf) - var(--unten)); }
 .stapel .wurf { grid-template-columns: 1fr; grid-template-rows: minmax(220px, 1fr) auto; gap: 20px; }
-@media (max-width: 600px) { .wurf { grid-template-columns: 1fr; gap: 20px; } .kopf { flex-wrap: wrap; gap: 8px; } .reiter { order: 3; flex: 1 0 100%; } .reiter { grid-template-columns: repeat(3, 1fr); } .reiter .pille { width: calc(100% / 3); height: 50%; transform: translate(calc(var(--spalte, 0) * 100%), calc(var(--zeile, 0) * 100%)); } .reiter button { padding: 0; font-size: .875rem; } }
+@media (max-width: 600px) { .wurf { grid-template-columns: 1fr; gap: 20px; } .kopf { flex-wrap: wrap; gap: 8px; } .reiter { order: 3; flex: 1 0 100%; } .reiter { grid-template-columns: repeat(4, 1fr); } .reiter .pille { width: calc(100% / 4); height: 50%; transform: translate(calc(var(--spalte, 0) * 100%), calc(var(--zeile, 0) * 100%)); } .reiter button { padding: 0; font-size: .875rem; } }
 @media (max-height: 480px) and (orientation: landscape) {
   #laden { width: calc(100% - 2 * var(--rand)); height: calc(100% - 16px); border-width: 6px; border-radius: 14px; }
   .kopf { padding: 4px 8px 4px 12px; }
@@ -386,7 +427,7 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
   .rabatt { padding: 8px 16px 0; font-size: .875rem; }
   [data-art="zertifikate"] { grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .urkunde { min-height: 252px; padding: 16px 14px 14px; }
-  .zeichen svg { width: 32px; margin-bottom: 4px; }
+  .urkunde .bild { height: 56px; margin-bottom: 4px; }
   .waren p { font-size: .875rem; }
   .urkunde .lohn { margin-top: 4px; }
   .stempel { width: 76px; height: 76px; font-size: .75rem; }
@@ -396,7 +437,7 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 }
 
 /* Ton */
-#ton { position: absolute; z-index: 6; top: max(16px, env(safe-area-inset-top)); right: var(--rand); display: grid; place-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+#ton { position: absolute; z-index: 6; top: var(--kopf); right: var(--rand); display: grid; place-content: center; width: 44px; height: 44px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
 #ton svg { width: 22px; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 #ton .kreuz, #ton[aria-pressed="false"] .wellen { display: none; }
 #ton[aria-pressed="false"] .kreuz { display: block; stroke: var(--muted); }
@@ -436,8 +477,12 @@ button:focus-visible { outline: 3px solid var(--accent-hover); outline-offset: 3
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #laden[open], #ablage[open], .noren span, #zeiger::before { animation: none; }
+  #laden[open], #ablage[open], #tresor[open], .noren span, #zeiger::before { animation: none; }
   .reiter .pille, .wurf .becher { transition-duration: 1ms; }
   .wurf.wirft .becher { animation: none; }
+}
+@media (max-width: 480px) {
+  .kredit { grid-template-columns: 1fr; } .kredit .holen { justify-self: start; }
+  .inserat { display: grid; grid-template-columns: 116px 1fr; gap: 8px 14px; align-items: start; } .inserat .foto { grid-row: 1 / 3; aspect-ratio: 1; } .inserat .kasse { grid-column: 2; }
 }
 @media (max-width: 480px) { [data-art="zertifikate"] { gap: 12px; } .urkunde { padding-inline: 14px; } .urkunde .worte > :first-child { font-size: .9375rem; } }

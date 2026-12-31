@@ -1,4 +1,5 @@
 // Geld, Lohn und alles, was man kaufen kann. Ohne Bildschirm.
+import { faelligeRate, zahleRate } from './kredit.js';
 import { PREISE, LOHN, TRINKGELD, ZUSCHLAG, FINDERLOHN, GERAETE_AM_ANFANG, ZERTIFIKATE, WERKZEUGE, DEKO, VORRAT_MAX } from './werte.js';
 
 // --- Laden am Computer ---
@@ -52,10 +53,11 @@ export function rechnung(zustand, reparatur) {
   const trinkgeld = reparatur.falsch ? 0 : TRINKGELD;
   const lohn = LOHN[reparatur.geraet], zuschlag = Object.keys(ZUSCHLAG).reduce((s, k) => s + (reparatur[k] ? ZUSCHLAG[k] : 0), 0);
   const finderlohn = reparatur.fund?.weg && !reparatur.fund.schuld ? FINDERLOHN : 0, ganz = lohn + zuschlag + trinkgeld + finderlohn;
-  return { lohn, zuschlag, trinkgeld, finderlohn, ganz, abzug: Math.min(zustand.schuld, ganz) };
+  const abzug = Math.min(zustand.schuld, ganz);
+  return { lohn, zuschlag, trinkgeld, finderlohn, ganz, abzug, rate: faelligeRate(zustand, ganz - abzug) };
 }
 export function zahleLohn(zustand, reparatur) {
-  const { ganz, abzug } = rechnung(zustand, reparatur);
-  return { ...zustand, geld: zustand.geld + ganz - abzug, schuld: zustand.schuld - abzug };
+  const { ganz, abzug, rate } = rechnung(zustand, reparatur);
+  return { ...zustand, geld: zustand.geld + ganz - abzug - rate, schuld: zustand.schuld - abzug, kredit: zahleRate(zustand.kredit, rate) };
 }
 export const yen = n => '¥ ' + String(n).replace(/\B(?=(\d{3})+$)/g, '’');

@@ -79,7 +79,15 @@ export const WERKZEUGE = [
   { id: 'lampe', preis: 4000 },
   { id: 'lupe', preis: 5000 },
   { id: 'loetspitze', preis: 5000, braucht: 'loeten' },
-  { id: 'schrauber', preis: 6000 }
+  { id: 'schrauber', preis: 6000 },
+  { id: 'messklemmen', preis: 7000 },
+  { id: 'heizmatte', preis: 9000 },
+  { id: 'druckluft', preis: 12000, braucht: 'pinsel' },
+  { id: 'magnetmatte', preis: 15000 },
+  { id: 'akkuschrauber', preis: 18000, braucht: 'schrauber' },
+  { id: 'mikroskop', preis: 20000, braucht: 'lupe' },
+  { id: 'loetstation', preis: 22000, braucht: 'loetspitze' },
+  { id: 'pruefgeraet', preis: 35000 }
 ];
 export const DEKO = [
   { id: 'teekanne', preis: 1500 },
@@ -95,9 +103,22 @@ export const DEKO = [
 export const VORRAT_AM_ANFANG = { 'handy-bildschirm': 1, 'handy-akku': 1, 'handy-ladebuchse': 1 };
 export const VORRAT_MAX = 9;
 export const ABLAGE_PLAETZE = 3;
-export const INSERATE_ANZAHL = 4;
+export const INSERATE_PRO_GERAET = 5; // mindestens so viele Inserate von jedem Gerät, das ich reparieren darf
+export const INSERATE_MIN = 10;
+export const INSERATE_WECHSEL = 3; // so viele alte verschwinden nach jedem Kunden
 export const ALTPREIS = .5; // Anteil vom Wert der Teile, die laut Inserat noch gut sein könnten
-export const SCHNELLER = .5; // mit besserem Werkzeug dauert ein Handgriff nur noch so lange
+// Mit besserem Werkzeug dauert ein Handgriff nur noch so lange. Zu jedem gibt es ein noch besseres.
+export const SCHNELLER = .5, AM_SCHNELLSTEN = .2;
+export const NOCH_BESSER = { schrauber: 'akkuschrauber', loetspitze: 'loetstation', pinsel: 'druckluft', lupe: 'mikroskop' };
+
+// Kredite. `zins` gilt für den ganzen Kredit, eine Rate geht nach jedem Kunden weg. `ab`: So viele Kunden muss ich bedient haben.
+export const KREDITE = [
+  { id: 'klein', betrag: 5000, zins: .1, raten: 10, ab: 0 },
+  { id: 'mittel', betrag: 20000, zins: .15, raten: 20, ab: 8 },
+  { id: 'gross', betrag: 60000, zins: .2, raten: 30, ab: 20 }
+];
+// So viel nehme ich auf einmal aus dem versteckten Tresor. Er wird nie leer.
+export const TRESOR = [1000, 10000, 100000];
 
 // Würfeln am Computer. Bei 1,9 kommen von 100 gesetzten Yen im Schnitt 95 zurück.
 export const EINSAETZE = [100, 500, 1000, 2000];

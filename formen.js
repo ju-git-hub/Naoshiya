@@ -1,4 +1,4 @@
-// Bausteine f#ur alle Geräte: gemalt wirkende Flächen mit dunklem Umriss.
+// Bausteine für alle Geräte: gemalt wirkende Flächen mit dunklem Umriss.
 // Masse: 1 Einheit ist etwa 1 cm beim Handy. x nach rechts, y nach oben, z zum Betrachter.
 import * as THREE from './three.module.min.js';
 
@@ -131,7 +131,7 @@ export function maleMetall(g, b, h, grund = '#aab0b8') {
 export function maleRuss(g, x, y, r) {
   const v = g.createRadialGradient(x, y, r * .15, x, y, r); v.addColorStop(0, 'rgba(24,12,6,.95)'); v.addColorStop(.6, 'rgba(70,36,18,.6)'); v.addColorStop(1, 'rgba(70,36,18,0)'); g.fillStyle = v; g.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
-// Lüfter von oben. `kaputt`: Ein Fl#ugel fehlt, einer hängt schief.
+// Lüfter von oben. `kaputt`: Ein Flügel fehlt, einer hängt schief.
 export function maleLuefter(g, x, y, r, kaputt) {
   g.save(); g.translate(x, y); g.fillStyle = '#10141f'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
   for (let i = 0; i < 9; i++) {

@@ -79,7 +79,7 @@ export const TEILNAMEN = {
   bildschirm: 'Bildschirm', akku: 'Akku', ladebuchse: 'Ladebuchse', chip: 'Chip', flachkabel: 'Flachkabel', lautsprecher: 'Lautsprecher',
   luefter: 'Lüfter', laufwerk: 'Laufwerk', netzteil: 'Netzteil',
   arbeitsspeicher: 'Arbeitsspeicher', grafikkarte: 'Grafikkarte', speicherlaufwerk: 'Festplatte', hauptplatine: 'Hauptplatine',
-  tastatur: 'Tastatur', polster: 'Ohrpolster', treiber: 'Lautsprecher', kabel: 'Kabel', verstaerker: 'Platine', riemen: 'Riemen', motor: 'Motor', tonkopf: 'Tonkopf', batteriefach: 'Batteriefach',
+  tastatur: 'Tastatur', polster: 'Ohrpolster', treiber: 'Lautsprecher', kabel: 'Kabel', verstaerker: 'Platine', riemen: 'Riemen', motor: 'Motor', tonkopf: 'Tonkopf', waermeleitpaste: 'Wärmeleitpaste', batteriefach: 'Batteriefach',
   objektiv: 'Objektiv', verschluss: 'Verschluss', blitz: 'Blitz'
 };
 export const WERKZEUGNAMEN = {
@@ -104,6 +104,14 @@ export const WAREN = {
   lupe: { name: 'Grosse Lupe', text: 'Vergrössert stärker und findet Fehler schneller.' },
   loetspitze: { name: 'Feine Lötspitze', text: 'Lötet doppelt so schnell.' },
   schrauber: { name: 'Flinker Schraubenzieher', text: 'Löst Schrauben doppelt so schnell.' },
+  messklemmen: { name: 'Messklemmen', text: 'Zum Messen reicht ein Punkt, die zweite Klemme sitzt von selbst.' },
+  heizmatte: { name: 'Heizmatte', text: 'Macht den Kleber weich. Plektrum und Saugnapf brauchen nur noch den halben Weg.' },
+  druckluft: { name: 'Druckluft', text: 'Putzt fünfmal so schnell wie am Anfang.' },
+  magnetmatte: { name: 'Magnetmatte', text: 'Löst du eine Schraube, kommen alle anderen freien Schrauben gleich mit.' },
+  akkuschrauber: { name: 'Akkuschrauber', text: 'Löst Schrauben fünfmal so schnell wie am Anfang.' },
+  mikroskop: { name: 'Mikroskop', text: 'Vergrössert am stärksten und findet Fehler fast sofort.' },
+  loetstation: { name: 'Lötstation', text: 'Lötet fünfmal so schnell wie am Anfang.' },
+  pruefgeraet: { name: 'Prüfgerät', text: 'Nennt nach dem Einschalten das kaputte Teil.' },
   teekanne: { name: 'Teekanne', text: 'Mit einer Tasse, noch warm.' },
   windspiel: { name: 'Windspiel', text: 'Eine Glasglocke im Holzrahmen.' },
   katze: { name: 'Winkekatze', text: 'Soll Glück und Kunden bringen.' },
@@ -117,55 +125,92 @@ export const WAREN = {
 // Die Seite mit den Altgeräten. `sicher`: Teile, die nach diesem Text bestimmt kaputt sind.
 // `sonst`: Wie wahrscheinlich jedes andere Teil auch kaputt ist. Beides sieht man im Spiel nie.
 export const ALTNAMEN = { handy: 'Altes Handy', tablet: 'Altes Tablet', konsole: 'Alte Konsole', pc: 'Alter PC', laptop: 'Alter Laptop', kopfhoerer: 'Alter Kopfhörer', kassettenspieler: 'Alter Kassettenspieler', kamera: 'Alte Kamera' };
+export const VERKAEUFER = ['Haruka', 'Daichi', 'Familie Ono', 'Frau Mori', 'Herr Endo', 'Sora', 'Takumi', 'Nana', 'Riku', 'Oma Fumi', 'Kaito', 'Emi', 'Herr Ishida', 'Frau Kondo', 'Jun', 'Mei'];
+export const ORTE = ['Yanaka', 'Nezu', 'Sendagi', 'Ueno', 'Asakusa', 'Koenji', 'Kichijoji', 'Shimokitazawa'];
 export const INSERATE = {
   handy: [
-    { text: 'Vom Balkon gefallen. Bis dahin lief es tadellos.', sicher: ['bildschirm'], sonst: .1 },
-    { text: 'Fiel in die Badewanne. Seither geht gar nichts mehr.', sicher: ['akku'], sonst: .55 },
-    { text: 'Der Akku hielt am Schluss keine Stunde. Sonst wie neu.', sicher: ['akku'], sonst: .08 },
-    { text: 'Lädt nur noch, wenn man am Kabel wackelt.', sicher: ['ladebuchse'], sonst: .15 },
-    { text: 'Beim Aufräumen gefunden, nicht getestet.', sicher: [], sonst: .35 }
+    { titel: 'Handy mit Sprung im Glas', text: 'Vom Balkon gefallen. Bis dahin lief es tadellos.', sicher: ['bildschirm'], sonst: .1 },
+    { titel: 'Handy, war in der Badewanne', text: 'Fiel in die Badewanne. Seither geht gar nichts mehr.', sicher: ['akku'], sonst: .55 },
+    { titel: 'Handy, Akku schwach', text: 'Der Akku hielt am Schluss keine Stunde. Sonst wie neu.', sicher: ['akku'], sonst: .08 },
+    { titel: 'Handy mit Wackelkontakt', text: 'Lädt nur noch, wenn man am Kabel wackelt.', sicher: ['ladebuchse'], sonst: .15 },
+    { titel: 'Handy, ungetestet', text: 'Beim Aufräumen gefunden, nicht getestet.', sicher: [], sonst: .35 },
+    { titel: 'Handy aus der Waschmaschine', text: 'Dreissig Grad, Schonwaschgang. Es ist jetzt sehr sauber.', sicher: ['akku', 'ladebuchse'], sonst: .4 },
+    { titel: 'Handy meiner Tochter', text: 'Sie wollte ein neues. Ich finde, es geht noch.', sicher: [], sonst: .15 },
+    { titel: 'Handy für Bastler', text: 'Da war ich schon mit dem Lötkolben dran. Es roch dann komisch.', sicher: ['chip'], sonst: .2 },
+    { titel: 'Handy vom Bau', text: 'Voller Staub, in der Ladebuchse steckt halb Tokio.', sicher: ['ladebuchse'], sonst: .25 },
+    { titel: 'Handy, vom Velo überfahren', text: 'Es war mein eigenes Velo.', sicher: ['bildschirm'], sonst: .35 },
+    { titel: 'Ersatzhandy, fast nie gebraucht', text: 'Lag drei Jahre im Handschuhfach und lädt nicht mehr.', sicher: ['akku'], sonst: .12 },
+    { titel: 'Handy, Hund war schneller', text: 'Zahnabdrücke im Glas, sonst gut erzogen.', sicher: ['bildschirm'], sonst: .18 }
   ],
   tablet: [
-    { text: 'Mein Neffe ist draufgesessen. Der Ton geht noch.', sicher: ['bildschirm'], sonst: .2 },
-    { text: 'War das Küchentablet. Etwas klebrig, geht nicht mehr an.', sicher: [], sonst: .45 },
-    { text: 'Bild und Berührung gut, bleibt aber stumm.', sicher: ['lautsprecher'], sonst: .05 },
-    { text: 'Lag zwei Jahre leer in der Schublade.', sicher: ['akku'], sonst: .12 }
+    { titel: 'Tablet, leicht gebogen', text: 'Mein Neffe ist draufgesessen. Der Ton geht noch.', sicher: ['bildschirm'], sonst: .2 },
+    { titel: 'Tablet aus der Küche', text: 'War das Küchentablet. Etwas klebrig, geht nicht mehr an.', sicher: [], sonst: .45 },
+    { titel: 'Tablet ohne Ton', text: 'Bild und Berührung gut, bleibt aber stumm.', sicher: ['lautsprecher'], sonst: .05 },
+    { titel: 'Tablet, lange nicht benutzt', text: 'Lag zwei Jahre leer in der Schublade.', sicher: ['akku'], sonst: .12 },
+    { titel: 'Kindertablet', text: 'Vier Kinder, drei Jahre. Mehr muss ich nicht sagen.', sicher: ['bildschirm'], sonst: .4 },
+    { titel: 'Tablet, reagiert nicht', text: 'Bild ist da, aber es hört nicht auf mich.', sicher: ['flachkabel'], sonst: .1 },
+    { titel: 'Tablet aus dem Café', text: 'Hing an der Kasse. Der Chef hat jetzt ein grösseres.', sicher: [], sonst: .2 },
+    { titel: 'Tablet, war schon offen', text: 'Ich wollte nur kurz hineinschauen, dabei riss ein Kabel.', sicher: ['flachkabel'], sonst: .22 }
   ],
   konsole: [
-    { text: 'Wurde zu laut und zu heiss. Jetzt haben wir eine neue.', sicher: ['luefter'], sonst: .12 },
-    { text: 'Hat meine Disc verschluckt und gibt sie nicht mehr her.', sicher: ['laufwerk'], sonst: .1 },
-    { text: 'Gewitter, Knall, dunkel.', sicher: ['netzteil'], sonst: .4 },
-    { text: 'Aus einer Wohnungsräumung, ohne Kabel, ungetestet.', sicher: [], sonst: .35 }
+    { titel: 'Konsole, wird heiss', text: 'Wurde zu laut und zu heiss. Jetzt haben wir eine neue.', sicher: ['luefter'], sonst: .12 },
+    { titel: 'Konsole mit Disc drin', text: 'Hat meine Disc verschluckt und gibt sie nicht mehr her.', sicher: ['laufwerk'], sonst: .1 },
+    { titel: 'Konsole nach Gewitter', text: 'Gewitter, Knall, dunkel.', sicher: ['netzteil'], sonst: .4 },
+    { titel: 'Konsole, ungetestet', text: 'Aus einer Wohnungsräumung, ohne Kabel, ungetestet.', sicher: [], sonst: .35 },
+    { titel: 'Konsole, muss weg', text: 'Meine Prüfungen sind im Februar. Bitte schnell abholen.', sicher: [], sonst: .1 },
+    { titel: 'Konsole aus dem Aquarium', text: 'Sie stand darunter. Dann war das Aquarium undicht.', sicher: ['netzteil'], sonst: .5 },
+    { titel: 'Konsole vom grossen Bruder', text: 'Klingt beim Start wie ein Helikopter mit Husten.', sicher: ['luefter'], sonst: .2 },
+    { titel: 'Konsole, liest nichts mehr', text: 'Mein Sohn hat eine Scheibe Käse eingelegt.', sicher: ['laufwerk'], sonst: .18 }
   ],
   pc: [
-    { text: 'Büro-PC, piepst nur noch. Festplatte bitte löschen.', sicher: ['arbeitsspeicher'], sonst: .12 },
-    { text: 'Beim Spielen kam Rauch, dann kein Bild mehr.', sicher: ['grafikkarte'], sonst: .25 },
-    { text: 'Beim Umzug von der Treppe gefallen.', sicher: ['speicherlaufwerk'], sonst: .3 },
-    { text: 'Stand im feuchten Keller. Abholer gesucht.', sicher: ['hauptplatine'], sonst: .45 }
+    { titel: 'Büro-PC, piepst', text: 'Piepst nur noch. Festplatte bitte löschen.', sicher: ['arbeitsspeicher'], sonst: .12 },
+    { titel: 'Gamer-PC ohne Bild', text: 'Beim Spielen kam Rauch, dann kein Bild mehr.', sicher: ['grafikkarte'], sonst: .25 },
+    { titel: 'PC mit Umzugsschaden', text: 'Beim Umzug von der Treppe gefallen.', sicher: ['speicherlaufwerk'], sonst: .3 },
+    { titel: 'PC aus dem Keller', text: 'Stand im feuchten Keller. Abholer gesucht.', sicher: ['hauptplatine'], sonst: .45 },
+    { titel: 'PC aus der Schule', text: 'Dreissig Stück ausgemustert, das ist der letzte.', sicher: [], sonst: .25 },
+    { titel: 'PC, findet nichts mehr', text: 'Klackert beim Start und sucht dann seine Daten. Ich auch.', sicher: ['speicherlaufwerk'], sonst: .1 },
+    { titel: 'PC vom Vereinslokal', text: 'Jemand hat Bier hineingeschüttet. Es war niemand.', sicher: ['hauptplatine'], sonst: .3 },
+    { titel: 'Selbst gebauter PC', text: 'Mein erster Versuch. Eine Schraube war übrig.', sicher: ['arbeitsspeicher'], sonst: .28 }
   ],
   laptop: [
-    { text: 'Kaffee über die Tasten. Der Rest hat fast nichts abbekommen.', sicher: ['tastatur'], sonst: .15 },
-    { text: 'Läuft nur am Kabel, und auch da nicht lange.', sicher: ['akku'], sonst: .2 },
-    { text: 'War jahrelang auf Baustellen dabei. Sehr staubig, sehr laut.', sicher: ['luefter'], sonst: .25 },
-    { text: 'Firma aufgelöst, Laptop übrig. Passwort unbekannt.', sicher: [], sonst: .3 }
+    { titel: 'Laptop mit Kaffeeflecken', text: 'Kaffee über die Tasten. Der Rest hat fast nichts abbekommen.', sicher: ['tastatur'], sonst: .15 },
+    { titel: 'Laptop, nur am Kabel', text: 'Läuft nur am Kabel, und auch da nicht lange.', sicher: ['akku'], sonst: .2 },
+    { titel: 'Laptop von der Baustelle', text: 'War jahrelang auf Baustellen dabei. Sehr staubig, sehr laut.', sicher: ['luefter'], sonst: .25 },
+    { titel: 'Firmenlaptop', text: 'Firma aufgelöst, Laptop übrig. Passwort unbekannt.', sicher: [], sonst: .3 },
+    { titel: 'Laptop, ein Roman lang benutzt', text: 'Sechshundert Seiten getippt. Das E und das N sind weg.', sicher: ['tastatur'], sonst: .08 },
+    { titel: 'Laptop, startet nicht', text: 'Ich habe Speicher nachgerüstet. Das war keine gute Idee.', sicher: ['arbeitsspeicher'], sonst: .15 },
+    { titel: 'Laptop mit Katzenhaar', text: 'Die Katze schlief immer auf dem warmen Lüfter.', sicher: ['luefter'], sonst: .15 },
+    { titel: 'Laptop vom Studium', text: 'Abschluss geschafft, der Laptop knapp auch.', sicher: [], sonst: .22 }
   ],
   kopfhoerer: [
-    { text: 'Der Hund mochte die Ohrpolster sehr.', sicher: ['polster'], sonst: .12 },
-    { text: 'Bin mit dem Bürostuhl über das Kabel gerollt. Mehrmals.', sicher: ['kabel'], sonst: .12 },
-    { text: 'War auf jedem Konzert dabei. Rechts kommt nichts mehr.', sicher: ['treiber'], sonst: .2 },
-    { text: 'Aus dem Fundbüro, nie abgeholt.', sicher: [], sonst: .35 }
+    { titel: 'Kopfhörer, angeknabbert', text: 'Der Hund mochte die Ohrpolster sehr.', sicher: ['polster'], sonst: .12 },
+    { titel: 'Kopfhörer, Kabel defekt', text: 'Bin mit dem Bürostuhl über das Kabel gerollt. Mehrmals.', sicher: ['kabel'], sonst: .12 },
+    { titel: 'Kopfhörer, nur links', text: 'War auf jedem Konzert dabei. Rechts kommt nichts mehr.', sicher: ['treiber'], sonst: .2 },
+    { titel: 'Kopfhörer aus dem Fundbüro', text: 'Ein Jahr gelagert, nie abgeholt.', sicher: [], sonst: .35 },
+    { titel: 'Kopfhörer, rauscht', text: 'Ideal für alle, die gern Regen hören.', sicher: ['verstaerker'], sonst: .1 },
+    { titel: 'Kopfhörer aus dem Tonstudio', text: 'Zehn Jahre Dienst. Die Polster bröseln auf die Schultern.', sicher: ['polster'], sonst: .06 },
+    { titel: 'Kopfhörer, Fehlkauf', text: 'Für meinen Kopf leider zu klein. Sonst weiss ich von nichts.', sicher: [], sonst: .12 },
+    { titel: 'Kopfhörer mit Knoten', text: 'Der Knoten im Kabel ging nur mit Gewalt auf.', sicher: ['kabel'], sonst: .16 }
   ],
   kassettenspieler: [
-    { text: 'Batterien vor zwanzig Jahren eingelegt und vergessen.', sicher: ['batteriefach'], sonst: .15 },
-    { text: 'Leiert, aber mit Gefühl.', sicher: ['riemen'], sonst: .1 },
-    { text: 'Hat zuletzt nur noch gebrummt und verbrannt gerochen.', sicher: ['motor'], sonst: .2 },
-    { text: 'Vom Flohmarkt, mit Kassette drin. Ungetestet.', sicher: [], sonst: .35 }
+    { titel: 'Kassettenspieler mit alten Batterien', text: 'Batterien vor zwanzig Jahren eingelegt und vergessen.', sicher: ['batteriefach'], sonst: .15 },
+    { titel: 'Kassettenspieler, leiert', text: 'Leiert, aber mit Gefühl.', sicher: ['riemen'], sonst: .1 },
+    { titel: 'Kassettenspieler, brummt', text: 'Hat zuletzt nur noch gebrummt und verbrannt gerochen.', sicher: ['motor'], sonst: .2 },
+    { titel: 'Kassettenspieler vom Flohmarkt', text: 'Mit Kassette drin, ungetestet.', sicher: [], sonst: .35 },
+    { titel: 'Kassettenspieler, viel gehört', text: 'Immer dieselbe Kassette, elf Jahre lang. Klingt jetzt dumpf.', sicher: ['tonkopf'], sonst: .14 },
+    { titel: 'Kassettenspieler aus dem Auto', text: 'Lag im Sommer hinter der Scheibe. Innen ist etwas weich geworden.', sicher: ['riemen'], sonst: .25 },
+    { titel: 'Sammlerstück', text: 'Stand immer in der Vitrine. Eingeschaltet habe ich es nie.', sicher: [], sonst: .15 },
+    { titel: 'Kassettenspieler vom Opa', text: 'Er hat damit Vögel aufgenommen. Seit dem Frühling bleibt es still.', sicher: ['batteriefach'], sonst: .1 }
   ],
   kamera: [
-    { text: 'Am Strand in den Sand gefallen. Das Glas ist zerkratzt.', sicher: ['objektiv'], sonst: .2 },
-    { text: 'Klemmt beim Abdrücken, sonst gepflegt.', sicher: ['verschluss'], sonst: .08 },
-    { text: 'Ging mit einem Knall aus, seither blitzt sie nicht mehr.', sicher: ['blitz'], sonst: .2 },
-    { text: 'Aus dem Nachlass meines Onkels. Er war Fotograf, ich nicht.', sicher: [], sonst: .3 }
+    { titel: 'Kamera mit Sand', text: 'Am Strand in den Sand gefallen. Das Glas ist zerkratzt.', sicher: ['objektiv'], sonst: .2 },
+    { titel: 'Kamera, klemmt', text: 'Klemmt beim Abdrücken, sonst gepflegt.', sicher: ['verschluss'], sonst: .08 },
+    { titel: 'Kamera ohne Blitz', text: 'Ging mit einem Knall aus, seither blitzt sie nicht mehr.', sicher: ['blitz'], sonst: .2 },
+    { titel: 'Kamera aus Nachlass', text: 'Sie gehörte meinem Onkel. Er war Fotograf, ich nicht.', sicher: [], sonst: .3 },
+    { titel: 'Kamera von der Hochzeit', text: 'Die Kamera fiel in die Torte. Die Ehe hält.', sicher: ['objektiv'], sonst: .28 },
+    { titel: 'Kamera, Akku leer', text: 'Nach drei Bildern ist Schluss, auch frisch geladen.', sicher: ['akku'], sonst: .08 },
+    { titel: 'Reisekamera', text: 'War in vierzehn Ländern dabei und in einem Fluss.', sicher: ['akku'], sonst: .4 },
+    { titel: 'Kamera, kaum benutzt', text: 'Ich nehme dann doch immer das Handy.', sicher: [], sonst: .1 }
   ]
 };
 
@@ -362,6 +407,8 @@ export const MELDUNG = {
   ohneLoeten: 'Für den Chip brauchst du das Zertifikat Löten vom Computer. Bis dahin ist der Chip nie das Problem.',
   imVorrat: 'Liegt schon bereit und passt {zum} auf der Matte.'
 };
+// Was das Prüfgerät nach dem Einschalten meldet
+export const PRUEFUNG = { teil: teil => `Das Prüfgerät meldet: ${teil}.`, nichts: 'Das Prüfgerät findet kein kaputtes Teil. Etwas anderes stört.' };
 // Wenn ich ein Kundengerät beiseitelege
 export const SPAETER = 'Gut, dann hole ich es später ab.';
 export const DANKE = {

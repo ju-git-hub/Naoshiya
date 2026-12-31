@@ -11,7 +11,8 @@ function ergaenze({ geraete, ...z }) {
   const vorrat = Object.fromEntries(Object.entries(z.vorrat || {}).filter(([k, n]) => { const [g, t] = k.split('-'); return PREISE[g]?.[t] && Number.isInteger(n) && n >= 0 && n <= VORRAT_MAX; }));
   const ablage = (Array.isArray(z.ablage) ? z.ablage : []).map(pruefePaar).filter(x => x?.reparatur).slice(0, ABLAGE_PLAETZE);
   const inserate = (Array.isArray(z.inserate) ? z.inserate : []).filter(i => i && GERAETE[i.geraet] && typeof i.text === 'string' && i.preis > 0 && Number.isFinite(i.nr) && kaputtGut(i));
-  return { ...z, ausbau, vorrat, ablage, inserate, lernt: z.lernt === true, neu: ausbau.includes(z.neu) && GERAETE[z.neu] ? z.neu : null };
+  const k = z.kredit, kredit = k && [k.betrag, k.rest, k.rate].every(n => Number.isFinite(n) && n > 0) && k.zins >= 0 ? k : null;
+  return { ...z, kredit, ausbau, vorrat, ablage, inserate, lernt: z.lernt === true, neu: ausbau.includes(z.neu) && GERAETE[z.neu] ? z.neu : null };
 }
 
 const kaputtGut = x => Array.isArray(x.kaputt) && x.kaputt.every(t => GERAETE[x.geraet].ersatz.includes(t));

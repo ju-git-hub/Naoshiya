@@ -10,6 +10,7 @@ import { erstelleRaum, ladeBild } from './raum.js';
 import { erstelleOberflaeche } from './oberflaeche.js';
 import { erstelleWerkstatt } from './werkstatt.js';
 import { erstelleComputer } from './computer.js';
+import { erstelleTresor } from './tresor.js';
 import { erstelleTon } from './ton.js';
 import { zeigeTitel } from './titel.js';
 import { LERNEN, SPAETER } from './texte.js';
@@ -85,14 +86,14 @@ async function arbeite(sofort) {
     if (matte) raum.kundeWeg(); else { ton.spiele('schritte'); await raum.kundeGeht(); }
     return;
   }
-  const { lohn, zuschlag, trinkgeld, finderlohn, abzug } = rechnung(zustand, fertig), vorher = zustand.stimmung, gelernt = zustand.lernt;
+  const { lohn, zuschlag, trinkgeld, finderlohn, abzug, rate } = rechnung(zustand, fertig), vorher = zustand.stimmung, gelernt = zustand.lernt;
   zustand = fuelleInserate(kundeBedient(zahleLohn(zustand, fertig), m.auftrag.kunde, `${m.auftrag.geraet}-${m.auftrag.ursache}`), true);
   matte = null; speichere(); raum.schaue('vorne');
   // Steht schon jemand Neues am Fenster, lässt er dem Besitzer kurz den Vortritt.
   const froh = await bild(m.auftrag, 'erfreut').catch(() => null); if (froh) raum.kundeKommt(froh, true); gastDa = false;
   await werkstatt.raeumeAuf();
   zeigeGeld(); ton.spiele('muenzen');
-  await anzeige.sage(nameVon(m.auftrag), m.auftrag.danke, null, `Lohn ${yen(lohn)}${zuschlag ? `, Zuschlag ${yen(zuschlag)}` : ''}${finderlohn ? `, Finderlohn ${yen(finderlohn)}` : ''}${trinkgeld ? `, Trinkgeld ${yen(trinkgeld)}` : ''}${abzug ? `, abgezogen ${yen(abzug)}` : ''}`);
+  await anzeige.sage(nameVon(m.auftrag), m.auftrag.danke, null, `Lohn ${yen(lohn)}${zuschlag ? `, Zuschlag ${yen(zuschlag)}` : ''}${finderlohn ? `, Finderlohn ${yen(finderlohn)}` : ''}${trinkgeld ? `, Trinkgeld ${yen(trinkgeld)}` : ''}${abzug ? `, abgezogen ${yen(abzug)}` : ''}${rate ? `, Kreditrate ${yen(rate)}` : ''}`);
   await warte(ZEITEN.dankeZeigen);
   anzeige.schweige();
   ton.spiele('schritte'); await raum.kundeGeht();
@@ -143,6 +144,7 @@ try {
 catch (e) { anzeige.ladefehler('Dieser Browser kann keine 3D-Bilder zeigen. Probiere es mit einem anderen oder neueren Browser.'); throw e; }
 ablage = erstelleAblage(spiel, { zustand: () => zustand, matte: () => matte, nimm: lege, beiseite: () => lege() }); ablage.zeichne();
 computer = erstelleComputer(spiel, { zustand: () => zustand, gebraucht, setze(neu) { zustand = neu; speichere(); zeigeAusbau(); }, klinge: ton.spiele, beiKauf(zertifikat) { ton.spiele(zertifikat ? 'stempel' : 'muenzen'); } });
+erstelleTresor(spiel, { oeffnet: () => ton.spiele('heraus'), nimm(betrag) { if (betrag) { zustand = { ...zustand, geld: zustand.geld + betrag }; speichere(); ton.spiele('muenzen'); zeigeGeld(); } return zustand.geld; } });
 zeigeTon();
 // Installierte Fassung: startet auch ohne Internet. Auf dem Testserver nicht, dort zählt immer die neuste Datei.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

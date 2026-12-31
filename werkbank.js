@@ -13,15 +13,16 @@ import { baueKamera } from './kamera.js';
 import { baueBeigaben } from './beigaben.js';
 import { befund, istWeg, imMuell, istZu, messbar, putzziele, loesbar, einsetzbar, hatFrisches, sichtbar, steckerSchief, loetbar } from './reparatur.js';
 
-const BAU = { handy: baueHandy, tablet: baueTablet, konsole: baueKonsole, pc: bauePc, laptop: baueLaptop, kopfhoerer: baueKopfhoerer, kassettenspieler: baueKassettenspieler, kamera: baueKamera };
+export const BAU = { handy: baueHandy, tablet: baueTablet, konsole: baueKonsole, pc: bauePc, laptop: baueLaptop, kopfhoerer: baueKopfhoerer, kassettenspieler: baueKassettenspieler, kamera: baueKamera };
 const NEIGUNG = 1.13; // Blick schräg von oben, passend zur gemalten Matte
 const ABSTAND = 60;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Freier Platz fürs Gerät zwischen Zettel, Werkzeug und Knöpfen, dazu der Massstab in Punkten pro Einheit.
-export function platz(b, h) {
+// `rand`: Abstand der Anzeigen vom oberen Bildschirmrand.
+export function platz(b, h, rand = 16) {
   const stapel = gestapelt(b, h);
-  const r = stapel ? { x: 0, y: 216, b, h: h - 216 - 156 } : h <= 480 ? { x: 208, y: 8, b: b - 208 - 72, h: h - 76 } : { x: 264, y: 40, b: b - 264 - 116, h: h - 124 };
+  const r = stapel ? { x: 0, y: 200 + rand, b, h: h - 200 - rand - 156 } : h <= 480 ? { x: 208, y: 8, b: b - 208 - 72, h: h - 76 } : { x: 264, y: 40, b: b - 264 - 116, h: h - 124 };
   // Schmal heisst: Die ausgebauten Teile liegen näher am Gerät und kleiner.
   const schmal = stapel && r.b / 24 < r.h / 16.6;
   return { ...r, schmal, mass: Math.min(r.h / 16.6, r.b / (schmal ? 17 : 24)) };
@@ -71,7 +72,7 @@ export function erstelleWerkbank(flaeche, linse) {
   const haltung = { x: 0, y: 0, hoch: 0 }, soll = { x: 0, y: 0, hoch: 0 }, dreh = { x: 0, y: 0 };
 
   function anpassen() {
-    w = flaeche.clientWidth || innerWidth; h = flaeche.clientHeight || innerHeight; p = platz(w, h);
+    w = flaeche.clientWidth || innerWidth; h = flaeche.clientHeight || innerHeight; p = platz(w, h, document.getElementById('oben')?.offsetTop);
     bild.setSize(w, h, false); kamera.aspect = w / h; kamera.fov = 2 * Math.atan(h / p.mass / 2 / ABSTAND) * 180 / Math.PI;
     // Die gemalte Matte liegt immer unter dem Gerät, und so gross, dass am Rand nichts durchscheint.
     const neben = -mitte()[0], stil = flaeche.parentNode.style;
@@ -254,7 +255,7 @@ export function erstelleWerkbank(flaeche, linse) {
       zeichen(); wecke(); return punkte.filter(m => m.userData.fertig).length / punkte.length;
     },
     // Besseres Werkzeug: stärkere Lupe, helleres Licht.
-    ausbau({ lupe, lampe: hell }) { LUPE = lupe ? 3.2 : 2.4; lampe.intensity = hell ? 2.8 : 2.3; himmel.intensity = hell ? 1.75 : 1.5; wecke(); },
+    ausbau({ lupe, lampe: hell }) { LUPE = lupe; lampe.intensity = hell ? 2.8 : 2.3; himmel.intensity = hell ? 1.75 : 1.5; wecke(); },
     lupe(ort) { lupe = ort; wecke(ort ? 120 : 60); }
   };
 }

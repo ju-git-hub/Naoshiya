@@ -1,7 +1,7 @@
 // Eine Reparatur auf der Matte: verbindet Regeln, 3D-Ansicht, Handgriffe, Werkzeugleiste und Regal.
-import { SCHNELLER, VORRAT_MAX, ZEITEN } from './werte.js';
-import { HINWEIS, BEFUND, BEFUND_ALLE, FUND, PFUSCHTEXT, MELDUNG, STAND, TEILNAMEN, WERKZEUGNAMEN, GERAETENAMEN, setzeText } from './texte.js';
-import { plan, loesbar, loese, setzeEin, loeteAn, tausche, hindernis, wirfWeg, lagert, insLager, imMuell, teileliste, reinige, istGanz, messwert, befund, einschalten, naechsterHinweis, hatFrisches, merkeFehlversuch, nimmBeigabe, beigabeWerkzeug, steckerSchief, putzziele, loetbar, loeteKabel } from './reparatur.js';
+import { SCHNELLER, AM_SCHNELLSTEN, NOCH_BESSER, VORRAT_MAX, ZEITEN } from './werte.js';
+import { HINWEIS, BEFUND, BEFUND_ALLE, FUND, PFUSCHTEXT, MELDUNG, PRUEFUNG, STAND, TEILNAMEN, WERKZEUGNAMEN, GERAETENAMEN, setzeText } from './texte.js';
+import { plan, loesbar, loese, setzeEin, loeteAn, tausche, hindernis, wirfWeg, lagert, insLager, imMuell, teileliste, reinige, istGanz, messwert, befund, einschalten, diagnose, naechsterHinweis, hatFrisches, merkeFehlversuch, nimmBeigabe, beigabeWerkzeug, steckerSchief, putzziele, loetbar, loeteKabel } from './reparatur.js';
 import { erstelleWerkbank } from './werkbank.js';
 import { erstelleHandgriffe } from './handgriffe.js';
 import { lernschritt } from './einfuehrung.js';
@@ -46,7 +46,7 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, lagereEin, hat, gerae
 
   const bank = erstelleWerkbank(flaeche, linse);
   const griffe = erstelleHandgriffe(flaeche, bank, {
-    reparatur: () => r, werkzeug: () => werkzeug, tempo: id => hat(id) ? SCHNELLER : 1, tu, linse, strich: ton.spiele,
+    reparatur: () => r, werkzeug: () => werkzeug, tempo: id => hat(NOCH_BESSER[id]) ? AM_SCHNELLSTEN : hat(id) ? SCHNELLER : 1, weich: () => hat('heizmatte') ? .5 : 1, tu, linse, strich: ton.spiele,
     ring(x, y, anteil) { ton.dauernd(anteil ? werkzeug === 'loetkolben' ? 'zischen' : 'ratsche' : null); ring.hidden = !anteil; ring.style.transform = `translate(${x}px, ${y}px)`; ring.style.setProperty('--rest', 1 - anteil); },
     // Das Werkzeug liegt in der Hand und folgt dem Zeiger.
     hand(x, y, aktiv, weg) {
@@ -126,10 +126,15 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, lagereEin, hat, gerae
     else ton.spiele({ loesen: { schraubenzieher: 'schraube', plektrum: 'heraus', saugnapf: 'plopp' }[w] || 'heraus', loeten: 'sitzt', einsetzen: 'sitzt', wegwerfen: 'eimer', lagern: 'sitzt', putzen: 'sauber' }[was]);
   }
   function tu(was, id) { const vorher = r; fuehreAus(was, id); klinge(was, id, vorher); }
+  // Die Magnetmatte holt mit der ersten Schraube alle anderen, die gerade frei sind.
+  function loeseMit(id) {
+    const { teile } = plan(r), dreh = t => teile[t].werkzeug === 'schraubenzieher';
+    return hat('magnetmatte') && dreh(id) ? loesbar(r).filter(dreh).reduce(loese, r) : loese(r, id);
+  }
   function fuehreAus(was, id) {
     if (was === 'loesen' && id === 'fund') setze(nimmBeigabe(r, id), r.fund.id === 'muenze' && r.fund.schuld ? MELDUNG.muenzeRaus : FUND[r.fund.id].weg);
     else if (was === 'loesen' && id === 'pfusch') setze(nimmBeigabe(r, id), PFUSCHTEXT[r.pfusch.art].weg);
-    else if (was === 'loesen') { const schief = id === 'stecker' && steckerSchief(r); setze(loese(r, id), schief ? MELDUNG.steckerGerade : null); }
+    else if (was === 'loesen') { const schief = id === 'stecker' && steckerSchief(r); setze(loeseMit(id), schief ? MELDUNG.steckerGerade : null); }
     else if (was === 'loeten' && id === 'kabel') { const neu = loeteKabel(r); setze(neu, neu === r ? MELDUNG.nichtsZuLoeten : MELDUNG.kabelGeloetet); }
     else if (was === 'loeten') setze(loeteAn(r));
     else if (was === 'einsetzen') setze(setzeEin(r, id));
@@ -142,7 +147,7 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, lagereEin, hat, gerae
     else if (was === 'putzen') { const neu = reinige(r, id); setze(neu, neu === r ? MELDUNG.nichtsZuPutzen : id.startsWith('nass-') ? MELDUNG.sauberNass : MELDUNG['sauber' + id[0].toUpperCase() + id.slice(1)]); bank.zeige(r); }
     else if (was === 'lupe') { const b = befund(r, id), t = id === 'fund' ? FUND[r.fund.id].lupe : id === 'pfusch' ? PFUSCHTEXT[r.pfusch.art].lupe : BEFUND[id]?.[b] || BEFUND_ALLE[b]; if (t) setze(r, t); }
     else if (was === 'messen') {
-      if (!punkte.includes(id)) punkte = [...punkte, id];
+      if (!punkte.includes(id)) punkte = hat('messklemmen') ? ['mess0', 'mess1'] : [...punkte, id];
       bank.gemessen(punkte);
       if (punkte.length < 2) return setze(r, MELDUNG.messen1);
       const v = messwert(r); punkte = [];
@@ -165,7 +170,9 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, lagereEin, hat, gerae
     ton.spiele({ gut: 'gut', dunkel: 'dunkel', heiss: 'heiss', knackt: 'knackt', piepst: 'piepst', schwarz: 'brummt', daten: 'brummt', rauscht: 'rauscht', leiert: 'leiert', steht: 'brummt', klemmt: 'knackt' }[getestet] || 'knopf'); bank.anzeige(['dunkel', 'heiss', 'piepst'].includes(getestet) ? 'aus' : getestet === 'flackern' ? 'flackern' : 'an');
     if (werkzeug) { const g = getestet; nimm(null); getestet = g; }
     if (getestet !== 'gut') { r = merkeFehlversuch(r); melde(r); bank.zeige(r); }
-    meldung = MELDUNG[getestet]; zeichne();
+    meldung = MELDUNG[getestet];
+    if (getestet !== 'gut' && hat('pruefgeraet')) { const teil = diagnose(r); meldung = `${text(meldung)} ${teil ? PRUEFUNG.teil(TEILNAMEN[teil]) : PRUEFUNG.nichts}`; }
+    zeichne();
   };
 
   // --- Regal ---
@@ -187,7 +194,7 @@ export function erstelleWerkstatt(spiel, { raum, nimmTeil, lagereEin, hat, gerae
 
   function aktualisiere() {
     leiste.querySelector('[data-werkzeug=loetkolben]').hidden = !hat('loeten');
-    bank.ausbau({ lupe: hat('lupe'), lampe: hat('lampe') }); if (r) zeichne(); else fuelleRegal();
+    bank.ausbau({ lupe: hat('mikroskop') ? 4.2 : hat('lupe') ? 3.2 : 2.4, lampe: hat('lampe') }); if (r) zeichne(); else fuelleRegal();
   }
   regal.hidden = false; aktualisiere();
 

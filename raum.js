@@ -6,17 +6,16 @@ const ANSICHTEN = ['links', 'vorne', 'rechts'];
 const PFOSTEN = 48; // Breite wie in style.css
 const FEDER = 'cubic-bezier(.22, 1, .36, 1)';
 
-// Auf fast quadratischen Bildschirmen (aufgeklapptes Falthandy) ist so viel der Bildbreite zu sehen,
-// dass Regal, Fenster und Computer ohne Ziehen Platz haben. Darunter kommt der Tresen.
-const SICHTBAR = .72;
-// Auf der Matte stehen Zettel, Gerät und Werkzeug dort aber schon untereinander.
+// Auf fast quadratischen Bildschirmen (aufgeklapptes Falthandy) ist immer das ganze Bild zu sehen, ohne Ziehen.
+// Darüber liegen die Anzeigen, darunter der Tresen mit dem Zettel. Auch auf der Matte steht dort alles untereinander.
 export const gestapelt = (b, h) => b < h * 1.2;
 
 // Wie gross das Bild sein muss, damit es das Fenster füllt. Im Hochformat bleibt
 // am Fenster unten Platz für den Zettel, die Regale (seitlich) füllen fast die ganze Höhe.
 export function masse(b, h, seitlich = false) {
   const hoch = b < h * .8;
-  const sicht = !hoch ? gestapelt(b, h) ? Math.min(h, b / SICHTBAR / FORMAT) : h : seitlich ? h - 84 : Math.min(h * .66, h - 250);
+  if (!hoch && gestapelt(b, h)) return { hoch, sicht: b / FORMAT, breite: b, hoehe: b / FORMAT, oben: 0 };
+  const sicht = !hoch ? h : seitlich ? h - 84 : Math.min(h * .66, h - 250);
   const breite = Math.max(b, sicht * FORMAT), hoehe = breite / FORMAT;
   return { hoch, sicht, breite, hoehe, oben: (sicht - hoehe) * (seitlich ? .7 : .45) };
 }

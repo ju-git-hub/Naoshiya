@@ -18,7 +18,7 @@
     <div id="blick">
       <div id="streifen">
         <section class="ansicht" data-ansicht="links" aria-label="Regal mit deinem Lager">
-          <div class="welt"><div class="gasse"></div><canvas class="regen"></canvas><img class="wagen" src="wagen-links.webp" alt="" draggable="false"><div id="regal" hidden></div></div>
+          <div class="welt"><div class="gasse"></div><canvas class="regen"></canvas><img class="wagen" src="wagen-links.webp" alt="" draggable="false"><div id="regal" hidden></div><button type="button" id="astloch" aria-label="Astloch in der Wand"></button></div>
         </section>
         <section class="ansicht" data-ansicht="vorne" aria-label="Fenster zur Gasse">
           <div class="welt"><div class="gasse"></div><canvas class="regen"></canvas><div class="kunde" hidden><div class="schritt"><div class="atem"></div></div></div><img class="wagen" src="wagen-vorne.webp" alt="" draggable="false">
@@ -105,7 +105,8 @@
           <button type="button" role="tab" data-reiter="werkzeug">Werkzeug</button>
           <button type="button" role="tab" data-reiter="deko">Deko</button>
           <button type="button" role="tab" data-reiter="material">Material</button>
-          <button type="button" role="tab" data-reiter="altgeraete">Altgeräte</button>
+          <button type="button" role="tab" data-reiter="altgeraete">Gebraucht</button>
+          <button type="button" role="tab" data-reiter="kredit">Kredit</button>
           <button type="button" role="tab" data-reiter="wuerfeln">Würfeln</button>
         </div>
         <span class="konto" aria-live="polite"></span>
@@ -118,6 +119,14 @@
     <dialog id="ablage" aria-labelledby="ablagetitel">
       <div class="kopf"><h2 id="ablagetitel">Ablage</h2><button type="button" class="zu" aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <ul></ul>
+    </dialog>
+
+    <dialog id="tresor" aria-labelledby="tresortitel">
+      <div class="kopf"><h2 id="tresortitel">Der Tresor in der Wand</h2><button type="button" class="zu" aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <img class="innen" src="tresor.webp" width="960" height="540" alt="">
+      <p>Hier geht nie das Geld aus. Wie viel nimmst du?</p>
+      <div class="betraege"></div>
+      <p class="konto" aria-live="polite"></p>
     </dialog>
 
     <div id="oben">
